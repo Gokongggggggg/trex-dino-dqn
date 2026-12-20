@@ -1,0 +1,26 @@
+  DQN Best (ep1500)      seed 23456 -> score   38670 steps  25780 death pterodactyl (30.0s)
+  DQN Best (ep1500)      seed 23457 -> score   12148 steps   8099 death pterodactyl (7.3s)
+  DQN Best (ep1500)      seed 23458 -> score    4464 steps   2976 death pterodactyl (1.3s)
+  DQN Best (ep1500)      seed 23459 -> score   23875 steps  15917 death pterodactyl (9.1s)
+  DQN Best (ep1500)      seed 23460 -> score   12790 steps   8527 death pterodactyl (7.6s)
+  DQN Best (ep1500)      seed 23461 -> score    1326 steps    884 death pterodactyl (0.4s)
+  DQN Best (ep1500)      seed 23462 -> score   21880 steps  14587 death pterodactyl (20.2s)
+  DQN Best (ep1500)      seed 23463 -> score   18570 steps  12380 death pterodactyl (8.2s)
+  DQN Best (ep1500)      seed 23464 -> score    1198 steps    799 death pterodactyl (0.3s)
+  DQN Best (ep1500)      seed 23465 -> score    2952 steps   1968 death pterodactyl (0.9s)
+== NEW 10 seeds | DQN Best (ep1500): mean 13,787 | median 12,469 | min 1,198 | max 38,670
+  DQN Final (ep2842)     seed 23456 -> score   13116 steps   8744 death cactus (3.9s)
+  DQN Final (ep2842)     seed 23457 -> score   75000 steps  50000 death None (28.4s)
+  DQN Final (ep2842)     seed 23458 -> score   31152 steps  20768 death cactus (8.4s)
+  DQN Final (ep2842)     seed 23459 -> score   13513 steps   9009 death cactus (3.4s)
+  DQN Final (ep2842)     seed 23460 -> score    2824 steps   1883 death cactus (0.8s)
+  DQN Final (ep2842)     seed 23461 -> score   28464 steps  18976 death cactus (8.8s)
+  DQN Final (ep2842)     seed 23462 -> score     981 steps    654 death cactus (0.6s)
+  DQN Final (ep2842)     seed 23463 -> score   59047 steps  39365 death cactus (26.2s)
+  DQN Final (ep2842)     seed 23464 -> score   41392 steps  27595 death cactus (13.5s)
+  DQN Final (ep2842)     seed 23465 -> score    9981 steps   6654 death cactus (3.1s)
+== NEW 10 seeds | DQN Final (ep2842): mean 27,547 | median 20,988 | min 981 | max 75,000
+
+NEW 10 seeds paired: Best - Final = -13,760 (SE 9,490, t=-1.45) | W/L/T 4/6/0
+ALL 22 seeds paired: Best - Final = -22,180 (SE 6,483, t=-3.42) | W/L/T 7/15/0
+ALL 22 | Best mean 13,321 median 10,310 | Final mean 35,500 median 31,940

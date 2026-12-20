@@ -1,0 +1,174 @@
+{
+  "project": "Autonomous T-Rex Dino Runner Agent (DQN vs Double DQN)",
+  "course": "COMP6826001 Deep Learning - Final Project",
+  "saved_at": "2026-12-20T11:07:09",
+  "python": "3.13.4",
+  "torch": "2.7.1+cu118",
+  "device": "cpu",
+  "episodes": 1000,
+  "seed": 42,
+  "gamma": 0.95,
+  "max_steps_per_episode": 2000,
+  "eval_episodes": 100,
+  "eval_max_steps": 3000,
+  "eval_seed": 12345,
+  "episode_seed_rule": "env_seed = seed * 100000 + episode (shared by DQN and Double DQN)",
+  "runs": {
+    "dqn": {
+      "algo": "dqn",
+      "state_dim": 11,
+      "action_dim": 3,
+      "hidden_dim": 128,
+      "lr": 0.001,
+      "gamma": 0.95,
+      "buffer_capacity": 50000,
+      "batch_size": 64,
+      "target_update_every": 500,
+      "epsilon_start": 1.0,
+      "epsilon_end": 0.01,
+      "epsilon_decay": 0.995,
+      "double": false,
+      "episodes": 1000,
+      "seed": 42,
+      "max_steps": 2000,
+      "checkpoint_episodes": [
+        50,
+        300,
+        500
+      ],
+      "final_checkpoint": "checkpoints\\dqn_final.pth",
+      "best_checkpoint": "checkpoints\\dqn_best.pth",
+      "best_episode": 550,
+      "best_val_mean_score": 1061.6,
+      "val_every": 50,
+      "val_episodes": 5,
+      "val_base_seed": 9042000,
+      "log_csv": "logs\\dqn_log.csv",
+      "elapsed_s": 749.36,
+      "episodes_per_s": 1.33,
+      "inference_ms_per_step": 0.143
+    },
+    "double": {
+      "algo": "double_dqn",
+      "state_dim": 11,
+      "action_dim": 3,
+      "hidden_dim": 128,
+      "lr": 0.001,
+      "gamma": 0.95,
+      "buffer_capacity": 50000,
+      "batch_size": 64,
+      "target_update_every": 500,
+      "epsilon_start": 1.0,
+      "epsilon_end": 0.01,
+      "epsilon_decay": 0.995,
+      "double": true,
+      "episodes": 1000,
+      "seed": 42,
+      "max_steps": 2000,
+      "checkpoint_episodes": [
+        50,
+        300,
+        500
+      ],
+      "final_checkpoint": "checkpoints\\doubledqn_final.pth",
+      "best_checkpoint": "checkpoints\\doubledqn_best.pth",
+      "best_episode": 700,
+      "best_val_mean_score": 1482.2,
+      "val_every": 50,
+      "val_episodes": 5,
+      "val_base_seed": 9042000,
+      "log_csv": "logs\\doubledqn_log.csv",
+      "elapsed_s": 808.12,
+      "episodes_per_s": 1.24,
+      "inference_ms_per_step": 0.147
+    }
+  },
+  "checkpoint_selection": "every 50 episodes the greedy policy is evaluated on 5 fixed validation seeds (val_base_seed = 9_000_000 + seed*1000 + i); the best checkpoint is saved as <algo>_best.pth and is the model benchmarked below",
+  "benchmark": {
+    "file": "logs/benchmark.csv",
+    "note": "100 episodes per agent, start_speed=6.0, max_steps=3000, epsilon=0, identical seeds (12345+i) for all agents",
+    "agents": {
+      "Random": {
+        "mean_score": 32.2,
+        "max_score": 70,
+        "min_score": 27,
+        "std_score": 8.6,
+        "mean_survival_steps": 53.2,
+        "cactus_collisions": 69,
+        "pterodactyl_collisions": 31,
+        "truncated_episodes": 0
+      },
+      "Rule-Based": {
+        "mean_score": 3689.0,
+        "max_score": 3689,
+        "min_score": 3689,
+        "std_score": 0.0,
+        "mean_survival_steps": 3000.0,
+        "cactus_collisions": 0,
+        "pterodactyl_collisions": 0,
+        "truncated_episodes": 100
+      },
+      "DQN (Best, ep 550)": {
+        "mean_score": 682.7,
+        "max_score": 2339,
+        "min_score": 247,
+        "std_score": 321.5,
+        "mean_survival_steps": 822.2,
+        "cactus_collisions": 91,
+        "pterodactyl_collisions": 9,
+        "truncated_episodes": 0
+      },
+      "Double DQN (Best, ep 700)": {
+        "mean_score": 757.2,
+        "max_score": 2291,
+        "min_score": 27,
+        "std_score": 487.7,
+        "mean_survival_steps": 861.6,
+        "cactus_collisions": 73,
+        "pterodactyl_collisions": 27,
+        "truncated_episodes": 0
+      }
+    }
+  },
+  "benchmark_high_speed": {
+    "file": "logs/benchmark_highspeed.csv",
+    "note": "high-speed regime: 50 episodes per agent, start_speed=11.0, max_steps=3000, epsilon=0, seeds 12345+i",
+    "agents": {
+      "Random": {
+        "mean_score": 58.1,
+        "mean_survival_steps": 52.4,
+        "cactus_collisions": 33,
+        "pterodactyl_collisions": 17,
+        "truncated_episodes": 0
+      },
+      "Rule-Based": {
+        "mean_score": 4339.0,
+        "mean_survival_steps": 3000.0,
+        "truncated_episodes": 50
+      },
+      "DQN (Best, ep 550)": {
+        "mean_score": 575.8,
+        "max_score": 2650,
+        "std_score": 625.9,
+        "mean_survival_steps": 449.5,
+        "cactus_collisions": 43,
+        "pterodactyl_collisions": 7,
+        "truncated_episodes": 0
+      },
+      "Double DQN (Best, ep 700)": {
+        "mean_score": 462.2,
+        "max_score": 1441,
+        "std_score": 326.9,
+        "mean_survival_steps": 375.4,
+        "cactus_collisions": 33,
+        "pterodactyl_collisions": 17,
+        "truncated_episodes": 0
+      }
+    }
+  },
+  "success_criteria": {
+    "1_RL_beats_random_10x": "MET - DQN 682.7 = 21.2x Random; Double DQN 757.2 = 23.5x Random",
+    "2_double_dqn_vs_rule_based": "NOT MET - Rule-Based is a hand-tuned near-oracle that reaches the 3000-step cap in every episode (3689.0). Double DQN 757.2 > DQN 682.7 in mean score, but with higher std (487.7 vs 321.5) and a worse min (27 vs 247); in the high-speed regime DQN 575.8 > Double DQN 462.2 > Random 58.1.",
+    "3_streamlit_end_to_end": "MET - app verified in a real browser (Start/Pause/Reset, telemetry + Q-value bars, benchmark tab, analytics tab)."
+  }
+}

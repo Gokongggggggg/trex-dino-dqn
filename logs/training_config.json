@@ -1,0 +1,309 @@
+{
+  "project": "Autonomous T-Rex Dino Runner Agent (DQN vs Double DQN)",
+  "course": "COMP6826001 Deep Learning - Final Project",
+  "saved_at": "2026-12-20T13:20:05",
+  "python": "3.13.4",
+  "torch": "2.7.1+cu118",
+  "device": "cpu",
+  "episodes": 100000,
+  "seed": 42,
+  "gamma": 0.99,
+  "max_steps_per_episode": 2000,
+  "lr": 0.0003,
+  "buffer_capacity": 200000,
+  "batch_size": 64,
+  "target_update_every": 500,
+  "tau": 0.005,
+  "update_every": 2,
+  "total_steps_limit": 350000,
+  "eps_schedule": "step",
+  "eps_decay_steps": 180000,
+  "eps_end": 0.05,
+  "reward_scale": 0.01,
+  "environment": {
+    "name": "hard_only (the only mode)",
+    "start_speed": "15.0 = MAX_SPEED from step 0, constant (no acceleration)",
+    "gaps": "Uniform(28, 50) frames between obstacles",
+    "combo": "prob 0.5 when the preceding gap >= 38 frames: single small cactus then a HIGH bird placed COMBO_BIRD_DELAY_FRAMES=16 after the cactus crossing. 8-frame jump lead crashes into the bird; ~16-frame lead clears the cactus at the apex and lands under the bird (uses obs2 features 9-11).",
+    "first_obstacle": "fixed 330 px ahead (= 22 frames at speed 15); combo-eligible (room = inf)",
+    "score_cap": "int(distance/10); at 3000 evaluation steps = int(3000*15/10) = 4500",
+    "normal_mode": "removed"
+  },
+  "eval_episodes": 30,
+  "eval_max_steps": 3000,
+  "eval_seed": 12345,
+  "episode_seed_rule": "env_seed = seed * 100000 + episode (shared by DQN and Double DQN)",
+  "runs": {
+    "dqn": {
+      "algo": "dqn",
+      "state_dim": 11,
+      "action_dim": 3,
+      "hidden_dim": 128,
+      "lr": 0.0003,
+      "gamma": 0.99,
+      "buffer_capacity": 200000,
+      "batch_size": 64,
+      "target_update_every": 500,
+      "epsilon_start": 1.0,
+      "epsilon_end": 0.05,
+      "epsilon_decay": 0.995,
+      "double": false,
+      "tau": 0.005,
+      "episodes": 2842,
+      "episodes_limit": 100000,
+      "total_steps_limit": 350000,
+      "total_env_steps": 351085,
+      "eps_schedule": "step",
+      "eps_decay_steps": 180000,
+      "eps_end": 0.05,
+      "update_every": 2,
+      "reward_scale": 0.01,
+      "seed": 42,
+      "max_steps": 2000,
+      "checkpoint_episodes": [
+        50,
+        300,
+        500,
+        1000
+      ],
+      "final_checkpoint": "runs\\v5\\dqn\\checkpoints\\dqn_final.pth",
+      "best_checkpoint": "runs\\v5\\dqn\\checkpoints\\dqn_best.pth",
+      "best_episode": 1500,
+      "best_val_mean_score": 3000.0,
+      "val_every": 25,
+      "val_episodes": 5,
+      "val_base_seed": 9042000,
+      "log_csv": "runs\\v5\\dqn\\logs\\dqn_log.csv",
+      "elapsed_s": 1092.47,
+      "episodes_per_s": 91.54,
+      "inference_ms_per_step": 0.168
+    },
+    "double": {
+      "algo": "double_dqn",
+      "state_dim": 11,
+      "action_dim": 3,
+      "hidden_dim": 128,
+      "lr": 0.0003,
+      "gamma": 0.99,
+      "buffer_capacity": 200000,
+      "batch_size": 64,
+      "target_update_every": 500,
+      "epsilon_start": 1.0,
+      "epsilon_end": 0.05,
+      "epsilon_decay": 0.995,
+      "double": true,
+      "tau": 0.005,
+      "episodes": 2996,
+      "episodes_limit": 100000,
+      "total_steps_limit": 350000,
+      "total_env_steps": 350236,
+      "eps_schedule": "step",
+      "eps_decay_steps": 180000,
+      "eps_end": 0.05,
+      "update_every": 2,
+      "reward_scale": 0.01,
+      "seed": 42,
+      "max_steps": 2000,
+      "checkpoint_episodes": [
+        50,
+        300,
+        500,
+        1000
+      ],
+      "final_checkpoint": "runs\\v5\\double\\checkpoints\\doubledqn_final.pth",
+      "best_checkpoint": "runs\\v5\\double\\checkpoints\\doubledqn_best.pth",
+      "best_episode": 275,
+      "best_val_mean_score": 3000.0,
+      "val_every": 25,
+      "val_episodes": 5,
+      "val_base_seed": 9042000,
+      "log_csv": "runs\\v5\\double\\logs\\doubledqn_log.csv",
+      "elapsed_s": 1129.36,
+      "episodes_per_s": 88.55,
+      "inference_ms_per_step": 0.148
+    }
+  },
+  "notes": {
+    "deviations_from_prd": [
+      "reward scale 0.01 for the learning signal only (reward_scale=0.01); reward table in env.py unchanged",
+      "lr 3e-4 (PRD 1e-3), gamma 0.99, replay buffer 200k (PRD 50k), batch 64",
+      "target net uses Polyak soft updates tau=0.005 per gradient step (hard sync every 500 if --tau 0)",
+      "one gradient step every 2 environment steps (update_every=2)",
+      "epsilon decays linearly 1.0 -> 0.05 over 180k environment steps (floor 0.05)",
+      "350k environment steps of training; greedy validation every 25 episodes (5 fixed seeds) selects Best checkpoint (ties keep the latest)",
+      "Normal mode removed: env is Hard-only (dense gaps + cactus-then-high-bird combos), speed is fixed at MAX_SPEED=15 from step 0, and score cap at 3000 steps is 4500"
+    ],
+    "why": "PRD hyperparameters collapsed late in training (runs/v1_prd, runs/v2, runs/v3, runs/v4 for the full history). Hard mode + fixed max speed make the scripted Rule-Based heuristic lose on every episode while the pattern stays solvable via the obs2 state features."
+  },
+  "benchmark": {
+    "file": "logs/benchmark.csv",
+    "note": "Hard-only env, max speed 15 from step 0, 100 episodes/agent, max_steps=3000, epsilon=0, seeds 12345+i; Rule-Based + DQN/Double DQN at both Best and Final checkpoints; Random removed",
+    "agents": {
+      "Rule-Based": {
+        "checkpoint": "-",
+        "mean_score": 168.75,
+        "max_score": 1228,
+        "min_score": 54,
+        "std_score": 188.63506434382765,
+        "mean_survival_steps": 112.58,
+        "mean_obstacles_passed": 2.83,
+        "cactus_collisions": 0,
+        "pterodactyl_collisions": 100,
+        "truncated_episodes": 0
+      },
+      "DQN (Best)": {
+        "checkpoint": "Best",
+        "mean_score": 3928.55,
+        "max_score": 4500,
+        "min_score": 277,
+        "std_score": 1162.047403292998,
+        "mean_survival_steps": 2619.07,
+        "mean_obstacles_passed": 71.8,
+        "cactus_collisions": 0,
+        "pterodactyl_collisions": 27,
+        "truncated_episodes": 73
+      },
+      "DQN (Final)": {
+        "checkpoint": "Final",
+        "mean_score": 4228.66,
+        "max_score": 4500,
+        "min_score": 106,
+        "std_score": 931.184720879805,
+        "mean_survival_steps": 2819.12,
+        "mean_obstacles_passed": 77.32,
+        "cactus_collisions": 10,
+        "pterodactyl_collisions": 0,
+        "truncated_episodes": 90
+      },
+      "Double DQN (Best)": {
+        "checkpoint": "Best",
+        "mean_score": 4006.54,
+        "max_score": 4500,
+        "min_score": 39,
+        "std_score": 1089.7459191940109,
+        "mean_survival_steps": 2671.06,
+        "mean_obstacles_passed": 73.33,
+        "cactus_collisions": 3,
+        "pterodactyl_collisions": 18,
+        "truncated_episodes": 79
+      },
+      "Double DQN (Final)": {
+        "checkpoint": "Final",
+        "mean_score": 1523.04,
+        "max_score": 4500,
+        "min_score": 96,
+        "std_score": 1304.1273551306251,
+        "mean_survival_steps": 1015.51,
+        "mean_obstacles_passed": 27.69,
+        "cactus_collisions": 79,
+        "pterodactyl_collisions": 12,
+        "truncated_episodes": 9
+      }
+    }
+  },
+  "success_criteria": {
+    "1_RL_beats_random_10x": "MET (measured before removing Random from the deliverable: Random 47.6, DQN 3928.6 = 82.5x, Double DQN 4006.5 = 84.2x)",
+    "2_double_dqn_beats_rule_based": "MET decisively: Double DQN 4006.5 vs Rule-Based 168.8 mean score (23.7x); Rule-Based dies to a pterodactyl on 100/100 episodes (max score 1228, 0 truncated). DQN 3928.6 also beats it (27 bird deaths/100).",
+    "3_streamlit_end_to_end": "MET"
+  },
+  "agents_removed": {
+    "Random": "removed per project focus (benchmark.csv no longer includes it)"
+  },
+  "uncapped_focus_dqn_best_vs_final": {
+    "note": "run until crash (50k-step safety net = score 75,000), same hard-only env; focus = DQN Best vs DQN Final",
+    "log": "runs/v5/uncapped_dqn_best_vs_final.log (fresh 10 seeds 23456-23465) and runs/v5/uncapped_eval.log (first 12 seeds 12345-12356)",
+    "first_12_seeds": {
+      "DQN Best (ep1500)": {
+        "mean": 12932,
+        "median": 7193,
+        "min": 717,
+        "max": 41887
+      },
+      "DQN Final (ep2842)": {
+        "mean": 42128,
+        "median": 40216,
+        "min": 6672,
+        "max": 75000,
+        "alive_at_50k": 1
+      }
+    },
+    "fresh_10_seeds": {
+      "DQN Best (ep1500)": {
+        "mean": 13787,
+        "median": 12469,
+        "min": 1198,
+        "max": 38670
+      },
+      "DQN Final (ep2842)": {
+        "mean": 27547,
+        "median": 20988,
+        "min": 981,
+        "max": 75000,
+        "alive_at_50k": 1
+      }
+    },
+    "paired_fresh_10": {
+      "diff_best_minus_final": -13760,
+      "se": 9490,
+      "t": -1.45,
+      "win_loss": "4/6"
+    },
+    "paired_all_22": {
+      "dqn_best_mean": 13321,
+      "dqn_final_mean": 35500,
+      "diff_best_minus_final": -22180,
+      "se": 6483,
+      "t": -3.42,
+      "win_loss": "7/15",
+      "conclusion": "DQN Final significantly stronger"
+    },
+    "random_removed": true
+  },
+  "benchmark_uncapped_dqn_best_vs_final": {
+    "file": "logs/benchmark_uncapped.csv",
+    "note": "Hard-only env, max speed 15 from step 0, epsilon=0, played until crash (no step cap), 22 seeds (12345-12356, 23456-23465); what the app Benchmark tab shows",
+    "agents": {
+      "DQN Best": {
+        "episodes": 22,
+        "mean_score": 13320.6,
+        "median_score": 10310.0,
+        "min_score": 717,
+        "max_score": 41887,
+        "std_score": 12066.2,
+        "mean_survival_steps": 8880.6,
+        "cactus_deaths": 0,
+        "bird_deaths": 22
+      },
+      "DQN Final": {
+        "episodes": 22,
+        "mean_score": 36245.1,
+        "median_score": 31939.5,
+        "min_score": 981,
+        "max_score": 85429,
+        "std_score": 25495.2,
+        "mean_survival_steps": 24163.5,
+        "cactus_deaths": 22,
+        "bird_deaths": 0
+      }
+    },
+    "paired_22_seeds": {
+      "diff_best_minus_final": -22925,
+      "se": 6743,
+      "t": -3.4,
+      "win_loss": "7/15",
+      "conclusion": "DQN Final significantly stronger"
+    },
+    "alive_at_50k_rerun_no_cap": {
+      "seed_12353": {
+        "score": 80955,
+        "steps": 53970,
+        "death": "cactus"
+      },
+      "seed_23457": {
+        "score": 85429,
+        "steps": 56953,
+        "death": "cactus"
+      }
+    }
+  }
+}

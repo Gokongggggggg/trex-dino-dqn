@@ -1,0 +1,135 @@
+
+=== Training DQN: 100000 episodes | seed 42 | max_steps 2000 | device cpu ===
+[       DQN] ep    1/100000 | env_steps      45 | score(last25)    27.0 | steps(last25)   45.0 | eps 1.000 | loss    0.000 | 441.9 ep/s | eta   226s
+  new best (greedy val mean score 28.8 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep   25/100000 | env_steps    1382 | score(last25)    33.6 | steps(last25)   55.3 | eps 0.993 | loss    0.008 |   5.2 ep/s | eta 19339s
+  new best (greedy val mean score 34.4 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+  saved checkpoint -> runs\v4\dqn\checkpoints\dqn_ep50.pth
+[       DQN] ep   50/100000 | env_steps    2664 | score(last25)    31.0 | steps(last25)   51.3 | eps 0.986 | loss    0.006 |   4.9 ep/s | eta 20203s
+[       DQN] ep   75/100000 | env_steps    3972 | score(last25)    31.6 | steps(last25)   52.3 | eps 0.979 | loss    0.004 |   5.1 ep/s | eta 19762s
+[       DQN] ep  100/100000 | env_steps    5205 | score(last25)    29.8 | steps(last25)   49.3 | eps 0.973 | loss    0.003 |   5.1 ep/s | eta 19738s
+  new best (greedy val mean score 36.8 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep  125/100000 | env_steps    6534 | score(last25)    32.0 | steps(last25)   53.2 | eps 0.966 | loss    0.002 |   5.2 ep/s | eta 19287s
+  new best (greedy val mean score 49.4 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep  150/100000 | env_steps    7771 | score(last25)    29.9 | steps(last25)   49.5 | eps 0.959 | loss    0.002 |   5.4 ep/s | eta 18400s
+[       DQN] ep  175/100000 | env_steps    9056 | score(last25)    31.0 | steps(last25)   51.4 | eps 0.952 | loss    0.002 |   5.6 ep/s | eta 17968s
+  new best (greedy val mean score 81.2 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep  200/100000 | env_steps   10285 | score(last25)    29.6 | steps(last25)   49.2 | eps 0.946 | loss    0.001 |   5.5 ep/s | eta 17984s
+[       DQN] ep  225/100000 | env_steps   11545 | score(last25)    30.4 | steps(last25)   50.4 | eps 0.939 | loss    0.001 |   5.7 ep/s | eta 17519s
+[       DQN] ep  250/100000 | env_steps   12951 | score(last25)    34.2 | steps(last25)   56.2 | eps 0.932 | loss    0.001 |   5.8 ep/s | eta 17063s
+[       DQN] ep  275/100000 | env_steps   14256 | score(last25)    31.6 | steps(last25)   52.2 | eps 0.925 | loss    0.001 |   5.9 ep/s | eta 17009s
+  saved checkpoint -> runs\v4\dqn\checkpoints\dqn_ep300.pth
+[       DQN] ep  300/100000 | env_steps   15531 | score(last25)    30.8 | steps(last25)   51.0 | eps 0.918 | loss    0.001 |   5.7 ep/s | eta 17488s
+[       DQN] ep  325/100000 | env_steps   16826 | score(last25)    31.3 | steps(last25)   51.8 | eps 0.911 | loss    0.001 |   5.5 ep/s | eta 18006s
+[       DQN] ep  350/100000 | env_steps   18200 | score(last25)    33.3 | steps(last25)   55.0 | eps 0.904 | loss    0.001 |   5.4 ep/s | eta 18498s
+[       DQN] ep  375/100000 | env_steps   19477 | score(last25)    30.8 | steps(last25)   51.1 | eps 0.897 | loss    0.001 |   5.5 ep/s | eta 18037s
+[       DQN] ep  400/100000 | env_steps   20721 | score(last25)    30.0 | steps(last25)   49.8 | eps 0.891 | loss    0.001 |   5.6 ep/s | eta 17758s
+[       DQN] ep  425/100000 | env_steps   21984 | score(last25)    30.5 | steps(last25)   50.5 | eps 0.884 | loss    0.001 |   5.7 ep/s | eta 17522s
+[       DQN] ep  450/100000 | env_steps   23401 | score(last25)    34.3 | steps(last25)   56.7 | eps 0.876 | loss    0.000 |   5.7 ep/s | eta 17554s
+[       DQN] ep  475/100000 | env_steps   24727 | score(last25)    32.2 | steps(last25)   53.0 | eps 0.869 | loss    0.000 |   5.6 ep/s | eta 17702s
+  saved checkpoint -> runs\v4\dqn\checkpoints\dqn_ep500.pth
+[       DQN] ep  500/100000 | env_steps   26113 | score(last25)    33.6 | steps(last25)   55.4 | eps 0.862 | loss    0.000 |   5.7 ep/s | eta 17392s
+[       DQN] ep  525/100000 | env_steps   27417 | score(last25)    31.6 | steps(last25)   52.2 | eps 0.855 | loss    0.001 |   5.7 ep/s | eta 17376s
+[       DQN] ep  550/100000 | env_steps   28714 | score(last25)    31.2 | steps(last25)   51.9 | eps 0.848 | loss    0.000 |   5.3 ep/s | eta 18699s
+[       DQN] ep  575/100000 | env_steps   30082 | score(last25)    33.1 | steps(last25)   54.7 | eps 0.841 | loss    0.000 |   5.3 ep/s | eta 18807s
+[       DQN] ep  600/100000 | env_steps   31471 | score(last25)    33.8 | steps(last25)   55.6 | eps 0.834 | loss    0.000 |   5.3 ep/s | eta 18611s
+[       DQN] ep  625/100000 | env_steps   32824 | score(last25)    32.8 | steps(last25)   54.1 | eps 0.827 | loss    0.000 |   5.3 ep/s | eta 18850s
+[       DQN] ep  650/100000 | env_steps   34227 | score(last25)    34.1 | steps(last25)   56.1 | eps 0.819 | loss    0.000 |   5.2 ep/s | eta 19232s
+[       DQN] ep  675/100000 | env_steps   35598 | score(last25)    33.3 | steps(last25)   54.8 | eps 0.812 | loss    0.000 |   5.2 ep/s | eta 19018s
+[       DQN] ep  700/100000 | env_steps   36893 | score(last25)    31.3 | steps(last25)   51.8 | eps 0.805 | loss    0.000 |   5.3 ep/s | eta 18759s
+[       DQN] ep  725/100000 | env_steps   38401 | score(last25)    36.7 | steps(last25)   60.3 | eps 0.797 | loss    0.001 |   5.3 ep/s | eta 18680s
+  new best (greedy val mean score 160.6 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep  750/100000 | env_steps   39922 | score(last25)    37.0 | steps(last25)   60.8 | eps 0.789 | loss    0.001 |   5.3 ep/s | eta 18633s
+  new best (greedy val mean score 205.2 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep  775/100000 | env_steps   41319 | score(last25)    33.9 | steps(last25)   55.9 | eps 0.782 | loss    0.000 |   5.4 ep/s | eta 18540s
+  new best (greedy val mean score 233.0 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep  800/100000 | env_steps   42738 | score(last25)    34.5 | steps(last25)   56.8 | eps 0.774 | loss    0.000 |   5.4 ep/s | eta 18493s
+[       DQN] ep  825/100000 | env_steps   44175 | score(last25)    34.8 | steps(last25)   57.5 | eps 0.767 | loss    0.001 |   5.3 ep/s | eta 18604s
+[       DQN] ep  850/100000 | env_steps   45539 | score(last25)    33.0 | steps(last25)   54.6 | eps 0.760 | loss    0.001 |   5.4 ep/s | eta 18529s
+[       DQN] ep  875/100000 | env_steps   47060 | score(last25)    37.0 | steps(last25)   60.8 | eps 0.752 | loss    0.001 |   5.4 ep/s | eta 18399s
+[       DQN] ep  900/100000 | env_steps   48508 | score(last25)    35.0 | steps(last25)   57.9 | eps 0.744 | loss    0.001 |   5.4 ep/s | eta 18273s
+[       DQN] ep  925/100000 | env_steps   49944 | score(last25)    34.8 | steps(last25)   57.4 | eps 0.736 | loss    0.001 |   5.5 ep/s | eta 18160s
+  new best (greedy val mean score 255.0 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep  950/100000 | env_steps   51299 | score(last25)    32.8 | steps(last25)   54.2 | eps 0.729 | loss    0.001 |   5.5 ep/s | eta 18013s
+[       DQN] ep  975/100000 | env_steps   52724 | score(last25)    34.6 | steps(last25)   57.0 | eps 0.722 | loss    0.001 |   5.5 ep/s | eta 18081s
+  saved checkpoint -> runs\v4\dqn\checkpoints\dqn_ep1000.pth
+[       DQN] ep 1000/100000 | env_steps   54317 | score(last25)    38.9 | steps(last25)   63.7 | eps 0.713 | loss    0.001 |   5.4 ep/s | eta 18318s
+[       DQN] ep 1025/100000 | env_steps   55772 | score(last25)    35.2 | steps(last25)   58.2 | eps 0.706 | loss    0.001 |   5.4 ep/s | eta 18206s
+[       DQN] ep 1050/100000 | env_steps   57286 | score(last25)    37.0 | steps(last25)   60.6 | eps 0.698 | loss    0.001 |   5.5 ep/s | eta 18109s
+[       DQN] ep 1075/100000 | env_steps   58833 | score(last25)    37.7 | steps(last25)   61.9 | eps 0.689 | loss    0.001 |   5.4 ep/s | eta 18195s
+[       DQN] ep 1100/100000 | env_steps   60213 | score(last25)    33.4 | steps(last25)   55.2 | eps 0.682 | loss    0.001 |   5.5 ep/s | eta 18086s
+[       DQN] ep 1125/100000 | env_steps   61633 | score(last25)    34.4 | steps(last25)   56.8 | eps 0.675 | loss    0.001 |   5.5 ep/s | eta 18058s
+[       DQN] ep 1150/100000 | env_steps   63275 | score(last25)    40.2 | steps(last25)   65.7 | eps 0.666 | loss    0.001 |   5.5 ep/s | eta 18103s
+[       DQN] ep 1175/100000 | env_steps   64994 | score(last25)    42.2 | steps(last25)   68.8 | eps 0.657 | loss    0.001 |   5.5 ep/s | eta 18090s
+[       DQN] ep 1200/100000 | env_steps   66819 | score(last25)    44.9 | steps(last25)   73.0 | eps 0.647 | loss    0.001 |   5.5 ep/s | eta 18109s
+[       DQN] ep 1225/100000 | env_steps   68585 | score(last25)    43.4 | steps(last25)   70.6 | eps 0.638 | loss    0.001 |   5.4 ep/s | eta 18132s
+[       DQN] ep 1250/100000 | env_steps   70490 | score(last25)    46.9 | steps(last25)   76.2 | eps 0.628 | loss    0.001 |   5.4 ep/s | eta 18219s
+[       DQN] ep 1275/100000 | env_steps   72098 | score(last25)    39.2 | steps(last25)   64.3 | eps 0.619 | loss    0.001 |   5.4 ep/s | eta 18257s
+[       DQN] ep 1300/100000 | env_steps   73871 | score(last25)    43.6 | steps(last25)   70.9 | eps 0.610 | loss    0.001 |   5.4 ep/s | eta 18345s
+[       DQN] ep 1325/100000 | env_steps   75483 | score(last25)    39.4 | steps(last25)   64.5 | eps 0.602 | loss    0.001 |   5.4 ep/s | eta 18334s
+  new best (greedy val mean score 258.0 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 1350/100000 | env_steps   77017 | score(last25)    37.3 | steps(last25)   61.4 | eps 0.594 | loss    0.001 |   5.4 ep/s | eta 18272s
+[       DQN] ep 1375/100000 | env_steps   78929 | score(last25)    47.0 | steps(last25)   76.5 | eps 0.583 | loss    0.002 |   5.4 ep/s | eta 18350s
+[       DQN] ep 1400/100000 | env_steps   80644 | score(last25)    41.8 | steps(last25)   68.6 | eps 0.574 | loss    0.002 |   5.4 ep/s | eta 18389s
+[       DQN] ep 1425/100000 | env_steps   82407 | score(last25)    43.2 | steps(last25)   70.5 | eps 0.565 | loss    0.001 |   5.4 ep/s | eta 18405s
+  new best (greedy val mean score 348.6 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 1450/100000 | env_steps   84048 | score(last25)    40.2 | steps(last25)   65.6 | eps 0.556 | loss    0.002 |   5.4 ep/s | eta 18382s
+[       DQN] ep 1475/100000 | env_steps   85940 | score(last25)    46.9 | steps(last25)   75.7 | eps 0.546 | loss    0.002 |   5.3 ep/s | eta 18428s
+[       DQN] ep 1500/100000 | env_steps   87915 | score(last25)    49.0 | steps(last25)   79.0 | eps 0.536 | loss    0.002 |   5.3 ep/s | eta 18432s
+[       DQN] ep 1525/100000 | env_steps   90176 | score(last25)    56.6 | steps(last25)   90.4 | eps 0.524 | loss    0.002 |   5.3 ep/s | eta 18538s
+[       DQN] ep 1550/100000 | env_steps   92279 | score(last25)    52.5 | steps(last25)   84.1 | eps 0.513 | loss    0.002 |   5.3 ep/s | eta 18626s
+[       DQN] ep 1575/100000 | env_steps   94230 | score(last25)    48.1 | steps(last25)   78.0 | eps 0.503 | loss    0.002 |   5.3 ep/s | eta 18663s
+[       DQN] ep 1600/100000 | env_steps   96474 | score(last25)    56.0 | steps(last25)   89.8 | eps 0.491 | loss    0.002 |   5.3 ep/s | eta 18737s
+[       DQN] ep 1625/100000 | env_steps   98517 | score(last25)    50.8 | steps(last25)   81.7 | eps 0.480 | loss    0.003 |   5.2 ep/s | eta 18750s
+[       DQN] ep 1650/100000 | env_steps  100352 | score(last25)    45.0 | steps(last25)   73.4 | eps 0.470 | loss    0.002 |   5.2 ep/s | eta 18809s
+[       DQN] ep 1675/100000 | env_steps  102362 | score(last25)    49.4 | steps(last25)   80.4 | eps 0.460 | loss    0.002 |   5.2 ep/s | eta 18824s
+[       DQN] ep 1700/100000 | env_steps  104497 | score(last25)    53.1 | steps(last25)   85.4 | eps 0.448 | loss    0.003 |   5.2 ep/s | eta 18884s
+[       DQN] ep 1725/100000 | env_steps  106312 | score(last25)    44.4 | steps(last25)   72.6 | eps 0.439 | loss    0.003 |   5.2 ep/s | eta 18886s
+[       DQN] ep 1750/100000 | env_steps  108711 | score(last25)    61.0 | steps(last25)   96.0 | eps 0.426 | loss    0.003 |   5.2 ep/s | eta 18968s
+[       DQN] ep 1775/100000 | env_steps  110537 | score(last25)    44.7 | steps(last25)   73.0 | eps 0.417 | loss    0.003 |   5.2 ep/s | eta 18944s
+[       DQN] ep 1800/100000 | env_steps  112565 | score(last25)    50.2 | steps(last25)   81.1 | eps 0.406 | loss    0.003 |   5.2 ep/s | eta 19014s
+[       DQN] ep 1825/100000 | env_steps  115236 | score(last25)    67.4 | steps(last25)  106.8 | eps 0.392 | loss    0.003 |   5.1 ep/s | eta 19266s
+[       DQN] ep 1850/100000 | env_steps  117431 | score(last25)    55.1 | steps(last25)   87.8 | eps 0.380 | loss    0.003 |   5.0 ep/s | eta 19484s
+[       DQN] ep 1875/100000 | env_steps  119786 | score(last25)    59.2 | steps(last25)   94.2 | eps 0.368 | loss    0.003 |   5.0 ep/s | eta 19559s
+  new best (greedy val mean score 404.0 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 1900/100000 | env_steps  122391 | score(last25)    65.6 | steps(last25)  104.2 | eps 0.354 | loss    0.003 |   5.0 ep/s | eta 19642s
+[       DQN] ep 1925/100000 | env_steps  124659 | score(last25)    56.5 | steps(last25)   90.7 | eps 0.342 | loss    0.003 |   5.0 ep/s | eta 19742s
+[       DQN] ep 1950/100000 | env_steps  127201 | score(last25)    64.5 | steps(last25)  101.7 | eps 0.329 | loss    0.004 |   5.0 ep/s | eta 19789s
+[       DQN] ep 1975/100000 | env_steps  129346 | score(last25)    53.5 | steps(last25)   85.8 | eps 0.317 | loss    0.004 |   5.0 ep/s | eta 19788s
+[       DQN] ep 2000/100000 | env_steps  131918 | score(last25)    65.0 | steps(last25)  102.9 | eps 0.304 | loss    0.004 |   4.9 ep/s | eta 20042s
+[       DQN] ep 2025/100000 | env_steps  135936 | score(last25)   107.4 | steps(last25)  160.7 | eps 0.283 | loss    0.004 |   4.8 ep/s | eta 20353s
+[       DQN] ep 2050/100000 | env_steps  139155 | score(last25)    83.5 | steps(last25)  128.8 | eps 0.266 | loss    0.004 |   4.8 ep/s | eta 20485s
+  new best (greedy val mean score 438.2 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2075/100000 | env_steps  143301 | score(last25)   109.6 | steps(last25)  165.8 | eps 0.244 | loss    0.004 |   4.7 ep/s | eta 20782s
+  new best (greedy val mean score 448.2 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2100/100000 | env_steps  146524 | score(last25)    85.4 | steps(last25)  128.9 | eps 0.227 | loss    0.004 |   4.7 ep/s | eta 21002s
+[       DQN] ep 2125/100000 | env_steps  150570 | score(last25)   106.6 | steps(last25)  161.8 | eps 0.205 | loss    0.004 |   4.5 ep/s | eta 21629s
+[       DQN] ep 2150/100000 | env_steps  153919 | score(last25)    86.0 | steps(last25)  134.0 | eps 0.188 | loss    0.004 |   4.4 ep/s | eta 22146s
+[       DQN] ep 2175/100000 | env_steps  158629 | score(last25)   126.5 | steps(last25)  188.4 | eps 0.163 | loss    0.004 |   4.3 ep/s | eta 22645s
+[       DQN] ep 2200/100000 | env_steps  163184 | score(last25)   122.3 | steps(last25)  182.2 | eps 0.139 | loss    0.004 |   4.2 ep/s | eta 23135s
+[       DQN] ep 2225/100000 | env_steps  169176 | score(last25)   168.2 | steps(last25)  239.7 | eps 0.107 | loss    0.004 |   4.1 ep/s | eta 23786s
+  new best (greedy val mean score 485.2 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2250/100000 | env_steps  176010 | score(last25)   193.6 | steps(last25)  273.4 | eps 0.071 | loss    0.004 |   4.0 ep/s | eta 24368s
+  new best (greedy val mean score 558.0 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2275/100000 | env_steps  185410 | score(last25)   274.2 | steps(last25)  376.0 | eps 0.050 | loss    0.004 |   3.9 ep/s | eta 25186s
+[       DQN] ep 2300/100000 | env_steps  196753 | score(last25)   337.9 | steps(last25)  453.7 | eps 0.050 | loss    0.004 |   3.7 ep/s | eta 26097s
+[       DQN] ep 2325/100000 | env_steps  207932 | score(last25)   337.8 | steps(last25)  447.2 | eps 0.050 | loss    0.004 |   3.6 ep/s | eta 26969s
+[       DQN] ep 2350/100000 | env_steps  219640 | score(last25)   360.6 | steps(last25)  468.3 | eps 0.050 | loss    0.004 |   3.5 ep/s | eta 27878s
+  new best (greedy val mean score 743.4 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2375/100000 | env_steps  230287 | score(last25)   316.5 | steps(last25)  425.9 | eps 0.050 | loss    0.004 |   3.4 ep/s | eta 28640s
+  new best (greedy val mean score 1055.8 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2400/100000 | env_steps  243657 | score(last25)   433.7 | steps(last25)  534.8 | eps 0.050 | loss    0.004 |   3.3 ep/s | eta 29677s
+  new best (greedy val mean score 1577.0 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2425/100000 | env_steps  256613 | score(last25)   422.5 | steps(last25)  518.2 | eps 0.050 | loss    0.003 |   3.2 ep/s | eta 30633s
+  new best (greedy val mean score 1591.0 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2450/100000 | env_steps  271969 | score(last25)   500.0 | steps(last25)  614.2 | eps 0.050 | loss    0.003 |   3.1 ep/s | eta 31817s
+  new best (greedy val mean score 1884.6 on 5 fixed seeds) -> runs\v4\dqn\checkpoints\dqn_best.pth
+[       DQN] ep 2475/100000 | env_steps  286897 | score(last25)   508.5 | steps(last25)  597.1 | eps 0.050 | loss    0.003 |   3.0 ep/s | eta 32987s
+[       DQN] ep 2500/100000 | env_steps  300621 | score(last25)   468.3 | steps(last25)  549.0 | eps 0.050 | loss    0.003 |   2.9 ep/s | eta 34125s
+[       DQN] ep 2525/100000 | env_steps  315733 | score(last25)   566.0 | steps(last25)  604.5 | eps 0.050 | loss    0.002 |   2.8 ep/s | eta 35292s
+[       DQN] ep 2550/100000 | env_steps  327708 | score(last25)   431.6 | steps(last25)  479.0 | eps 0.050 | loss    0.002 |   2.7 ep/s | eta 36113s
+[       DQN] ep 2575/100000 | env_steps  338697 | score(last25)   360.7 | steps(last25)  439.6 | eps 0.050 | loss    0.002 |   2.6 ep/s | eta 36844s
+[       DQN] done: 100000 episodes in 1022.2s (97.83 ep/s), inference 0.144 ms/step
+
+Total time: 1027.0s
+Next step: streamlit run app.py

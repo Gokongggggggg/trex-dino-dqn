@@ -1,0 +1,61 @@
+  DQN Best (ep1500)      seed 12345 -> score    5914 steps   3943 death pterodactyl (2.5s)
+  DQN Best (ep1500)      seed 12346 -> score     717 steps    478 death pterodactyl (0.2s)
+  DQN Best (ep1500)      seed 12347 -> score    4354 steps   2903 death pterodactyl (1.2s)
+  DQN Best (ep1500)      seed 12348 -> score     736 steps    491 death pterodactyl (0.2s)
+  DQN Best (ep1500)      seed 12349 -> score   18684 steps  12456 death pterodactyl (5.5s)
+  DQN Best (ep1500)      seed 12350 -> score    8472 steps   5648 death pterodactyl (2.4s)
+  DQN Best (ep1500)      seed 12351 -> score   27040 steps  18027 death pterodactyl (15.4s)
+  DQN Best (ep1500)      seed 12352 -> score   22117 steps  14745 death pterodactyl (7.6s)
+  DQN Best (ep1500)      seed 12353 -> score    1648 steps   1099 death pterodactyl (0.5s)
+  DQN Best (ep1500)      seed 12354 -> score   20248 steps  13499 death pterodactyl (6.5s)
+  DQN Best (ep1500)      seed 12355 -> score   41887 steps  27925 death pterodactyl (25.1s)
+  DQN Best (ep1500)      seed 12356 -> score    3363 steps   2242 death pterodactyl (1.4s)
+== DQN Best (ep1500): mean score 12,932 | median 7,193 | min 717 | max 41,887 | mean steps 8,621 | deaths {'cactus': 0, 'bird': 12, 'alive@50k': 0}
+  DQN Final (ep2842)     seed 12345 -> score   28380 steps  18920 death cactus (9.9s)
+  DQN Final (ep2842)     seed 12346 -> score   65907 steps  43938 death cactus (18.3s)
+  DQN Final (ep2842)     seed 12347 -> score   42300 steps  28200 death cactus (12.0s)
+  DQN Final (ep2842)     seed 12348 -> score   70381 steps  46921 death cactus (19.1s)
+  DQN Final (ep2842)     seed 12349 -> score   17481 steps  11654 death cactus (4.5s)
+  DQN Final (ep2842)     seed 12350 -> score   47251 steps  31501 death cactus (13.0s)
+  DQN Final (ep2842)     seed 12351 -> score   32727 steps  21818 death cactus (8.8s)
+  DQN Final (ep2842)     seed 12352 -> score   68946 steps  45964 death cactus (21.1s)
+  DQN Final (ep2842)     seed 12353 -> score   75000 steps  50000 death None (23.2s)
+  DQN Final (ep2842)     seed 12354 -> score   12361 steps   8241 death cactus (3.6s)
+  DQN Final (ep2842)     seed 12355 -> score   38133 steps  25422 death cactus (11.0s)
+  DQN Final (ep2842)     seed 12356 -> score    6672 steps   4448 death cactus (1.9s)
+== DQN Final (ep2842): mean score 42,128 | median 40,216 | min 6,672 | max 75,000 | mean steps 28,086 | deaths {'cactus': 11, 'bird': 0, 'alive@50k': 1}
+  Double Best (ep275)    seed 12345 -> score   12453 steps   8302 death pterodactyl (3.5s)
+  Double Best (ep275)    seed 12346 -> score    3981 steps   2654 death pterodactyl (1.3s)
+  Double Best (ep275)    seed 12347 -> score    8497 steps   5665 death pterodactyl (2.5s)
+  Double Best (ep275)    seed 12348 -> score    8517 steps   5678 death cactus (2.6s)
+  Double Best (ep275)    seed 12349 -> score    5917 steps   3945 death pterodactyl (1.9s)
+  Double Best (ep275)    seed 12350 -> score    5079 steps   3386 death pterodactyl (1.7s)
+  Double Best (ep275)    seed 12351 -> score    6330 steps   4220 death pterodactyl (1.8s)
+  Double Best (ep275)    seed 12352 -> score    2298 steps   1532 death cactus (0.7s)
+  Double Best (ep275)    seed 12353 -> score   13438 steps   8959 death pterodactyl (3.9s)
+  Double Best (ep275)    seed 12354 -> score   15556 steps  10371 death cactus (4.2s)
+  Double Best (ep275)    seed 12355 -> score    2652 steps   1768 death pterodactyl (0.6s)
+  Double Best (ep275)    seed 12356 -> score   26358 steps  17572 death pterodactyl (7.0s)
+== Double Best (ep275): mean score 9,256 | median 7,414 | min 2,298 | max 26,358 | mean steps 6,171 | deaths {'cactus': 3, 'bird': 9, 'alive@50k': 0}
+  Double Final (ep2996)  seed 12345 -> score     660 steps    440 death cactus (0.2s)
+  Double Final (ep2996)  seed 12346 -> score    3180 steps   2120 death cactus (0.8s)
+  Double Final (ep2996)  seed 12347 -> score    2581 steps   1721 death cactus (0.7s)
+  Double Final (ep2996)  seed 12348 -> score    1791 steps   1194 death cactus (0.4s)
+  Double Final (ep2996)  seed 12349 -> score    3220 steps   2147 death cactus (0.9s)
+  Double Final (ep2996)  seed 12350 -> score     114 steps     76 death cactus (0.0s)
+  Double Final (ep2996)  seed 12351 -> score     262 steps    175 death cactus (0.1s)
+  Double Final (ep2996)  seed 12352 -> score     427 steps    285 death cactus (0.1s)
+  Double Final (ep2996)  seed 12353 -> score     387 steps    258 death pterodactyl (0.1s)
+  Double Final (ep2996)  seed 12354 -> score     244 steps    163 death cactus (0.1s)
+  Double Final (ep2996)  seed 12355 -> score    1017 steps    678 death pterodactyl (0.3s)
+  Double Final (ep2996)  seed 12356 -> score    9057 steps   6038 death cactus (2.4s)
+== Double Final (ep2996): mean score 1,912 | median 838 | min 114 | max 9,057 | mean steps 1,275 | deaths {'cactus': 10, 'bird': 2, 'alive@50k': 0}
+
+Paired over the same seeds (higher score = better):
+  DQN Best (ep1500) vs DQN Final (ep2842): diff -29,197 (SE 8,710, t=-3.35) W/L/T 3/9/0
+  DQN Best (ep1500) vs Double Best (ep275): diff +3,675 (SE 4,919, t=+0.75) W/L/T 6/6/0
+  DQN Best (ep1500) vs Double Final (ep2996): diff +11,020 (SE 4,065, t=+2.71) W/L/T 9/3/0
+  DQN Final (ep2842) vs Double Best (ep275): diff +32,872 (SE 8,066, t=+4.08) W/L/T 10/2/0
+  DQN Final (ep2842) vs Double Final (ep2996): diff +40,217 (SE 7,203, t=+5.58) W/L/T 11/1/0
+  Double Best (ep275) vs Double Final (ep2996): diff +7,345 (SE 1,632, t=+4.50) W/L/T 12/0/0
+total 268s

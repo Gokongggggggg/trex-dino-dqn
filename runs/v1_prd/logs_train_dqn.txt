@@ -1,0 +1,55 @@
+
+=== Training DQN: 1000 episodes | seed 42 | max_steps 2000 | device cpu ===
+[       DQN] ep    1/1000 | score(last25)    27.0 | steps(last25)   45.0 | eps 0.995 | loss    0.000 | 399.6 ep/s | eta     2s
+[       DQN] ep   25/1000 | score(last25)    30.6 | steps(last25)   50.8 | eps 0.882 | loss    1.723 |   4.9 ep/s | eta   199s
+  new best (greedy val mean score 64.4 on 5 fixed seeds) -> checkpoints\dqn_best.pth
+  saved checkpoint -> checkpoints\dqn_ep50.pth
+[       DQN] ep   50/1000 | score(last25)    32.2 | steps(last25)   53.2 | eps 0.778 | loss    1.716 |   4.3 ep/s | eta   221s
+[       DQN] ep   75/1000 | score(last25)    30.9 | steps(last25)   51.2 | eps 0.687 | loss    1.571 |   4.4 ep/s | eta   208s
+  new best (greedy val mean score 298.4 on 5 fixed seeds) -> checkpoints\dqn_best.pth
+[       DQN] ep  100/1000 | score(last25)    36.8 | steps(last25)   60.4 | eps 0.606 | loss    1.494 |   4.4 ep/s | eta   205s
+[       DQN] ep  125/1000 | score(last25)    38.7 | steps(last25)   62.9 | eps 0.534 | loss    1.290 |   4.3 ep/s | eta   205s
+  new best (greedy val mean score 484.0 on 5 fixed seeds) -> checkpoints\dqn_best.pth
+[       DQN] ep  150/1000 | score(last25)    47.4 | steps(last25)   76.8 | eps 0.471 | loss    1.109 |   4.0 ep/s | eta   213s
+[       DQN] ep  175/1000 | score(last25)    37.8 | steps(last25)   61.8 | eps 0.416 | loss    0.888 |   3.9 ep/s | eta   210s
+  new best (greedy val mean score 628.0 on 5 fixed seeds) -> checkpoints\dqn_best.pth
+[       DQN] ep  200/1000 | score(last25)    58.2 | steps(last25)   92.8 | eps 0.367 | loss    0.901 |   3.7 ep/s | eta   215s
+[       DQN] ep  225/1000 | score(last25)    60.2 | steps(last25)   95.1 | eps 0.324 | loss    1.049 |   3.5 ep/s | eta   225s
+[       DQN] ep  250/1000 | score(last25)    58.2 | steps(last25)   92.6 | eps 0.286 | loss    1.076 |   3.3 ep/s | eta   226s
+[       DQN] ep  275/1000 | score(last25)    85.4 | steps(last25)  131.0 | eps 0.252 | loss    1.187 |   3.1 ep/s | eta   235s
+  saved checkpoint -> checkpoints\dqn_ep300.pth
+[       DQN] ep  300/1000 | score(last25)    90.1 | steps(last25)  138.8 | eps 0.222 | loss    1.227 |   2.9 ep/s | eta   242s
+[       DQN] ep  325/1000 | score(last25)    85.0 | steps(last25)  132.2 | eps 0.196 | loss    1.242 |   2.7 ep/s | eta   246s
+[       DQN] ep  350/1000 | score(last25)    98.0 | steps(last25)  152.2 | eps 0.173 | loss    1.192 |   2.6 ep/s | eta   254s
+[       DQN] ep  375/1000 | score(last25)   106.7 | steps(last25)  163.1 | eps 0.153 | loss    1.251 |   2.4 ep/s | eta   260s
+[       DQN] ep  400/1000 | score(last25)   168.7 | steps(last25)  248.9 | eps 0.135 | loss    1.233 |   2.2 ep/s | eta   275s
+[       DQN] ep  425/1000 | score(last25)   184.7 | steps(last25)  264.2 | eps 0.119 | loss    1.229 |   2.0 ep/s | eta   290s
+[       DQN] ep  450/1000 | score(last25)   150.5 | steps(last25)  224.5 | eps 0.105 | loss    1.238 |   1.9 ep/s | eta   294s
+[       DQN] ep  475/1000 | score(last25)   143.0 | steps(last25)  212.7 | eps 0.092 | loss    1.268 |   1.8 ep/s | eta   292s
+  saved checkpoint -> checkpoints\dqn_ep500.pth
+[       DQN] ep  500/1000 | score(last25)   159.6 | steps(last25)  233.9 | eps 0.082 | loss    1.290 |   1.7 ep/s | eta   290s
+[       DQN] ep  525/1000 | score(last25)   240.8 | steps(last25)  342.8 | eps 0.072 | loss    1.297 |   1.6 ep/s | eta   298s
+  new best (greedy val mean score 1061.6 on 5 fixed seeds) -> checkpoints\dqn_best.pth
+[       DQN] ep  550/1000 | score(last25)   218.9 | steps(last25)  298.9 | eps 0.063 | loss    1.225 |   1.5 ep/s | eta   303s
+[       DQN] ep  575/1000 | score(last25)   287.1 | steps(last25)  389.0 | eps 0.056 | loss    1.088 |   1.4 ep/s | eta   310s
+[       DQN] ep  600/1000 | score(last25)   409.7 | steps(last25)  478.3 | eps 0.049 | loss    1.081 |   1.3 ep/s | eta   314s
+[       DQN] ep  625/1000 | score(last25)   384.8 | steps(last25)  412.5 | eps 0.044 | loss    1.026 |   1.2 ep/s | eta   312s
+[       DQN] ep  650/1000 | score(last25)   173.7 | steps(last25)  227.4 | eps 0.038 | loss    0.960 |   1.2 ep/s | eta   298s
+[       DQN] ep  675/1000 | score(last25)    51.3 | steps(last25)   82.7 | eps 0.034 | loss    1.145 |   1.2 ep/s | eta   271s
+[       DQN] ep  700/1000 | score(last25)   193.3 | steps(last25)  239.5 | eps 0.030 | loss    1.157 |   1.2 ep/s | eta   253s
+[       DQN] ep  725/1000 | score(last25)    38.8 | steps(last25)   63.2 | eps 0.026 | loss    0.915 |   1.2 ep/s | eta   228s
+[       DQN] ep  750/1000 | score(last25)    36.4 | steps(last25)   59.9 | eps 0.023 | loss    0.818 |   1.2 ep/s | eta   203s
+[       DQN] ep  775/1000 | score(last25)    41.4 | steps(last25)   67.6 | eps 0.021 | loss    0.794 |   1.3 ep/s | eta   179s
+[       DQN] ep  800/1000 | score(last25)    39.8 | steps(last25)   65.4 | eps 0.018 | loss    0.813 |   1.3 ep/s | eta   156s
+[       DQN] ep  825/1000 | score(last25)    51.0 | steps(last25)   82.1 | eps 0.016 | loss    0.910 |   1.3 ep/s | eta   134s
+[       DQN] ep  850/1000 | score(last25)    68.6 | steps(last25)  106.8 | eps 0.014 | loss    0.910 |   1.3 ep/s | eta   114s
+[       DQN] ep  875/1000 | score(last25)    97.6 | steps(last25)  141.5 | eps 0.012 | loss    0.852 |   1.3 ep/s | eta    95s
+[       DQN] ep  900/1000 | score(last25)    90.7 | steps(last25)  135.4 | eps 0.011 | loss    0.865 |   1.3 ep/s | eta    76s
+[       DQN] ep  925/1000 | score(last25)    52.0 | steps(last25)   83.6 | eps 0.010 | loss    0.845 |   1.3 ep/s | eta    56s
+[       DQN] ep  950/1000 | score(last25)    74.5 | steps(last25)  115.5 | eps 0.010 | loss    0.866 |   1.4 ep/s | eta    37s
+[       DQN] ep  975/1000 | score(last25)   105.8 | steps(last25)  158.0 | eps 0.010 | loss    0.919 |   1.3 ep/s | eta    19s
+[       DQN] ep 1000/1000 | score(last25)   145.7 | steps(last25)  207.1 | eps 0.010 | loss    1.061 |   1.3 ep/s | eta     0s
+[       DQN] done: 1000 episodes in 749.4s (1.33 ep/s), inference 0.143 ms/step
+
+Total time: 758.3s
+Next step: streamlit run app.py

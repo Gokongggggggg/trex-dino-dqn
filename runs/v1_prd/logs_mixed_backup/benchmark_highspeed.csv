@@ -1,0 +1,5 @@
+agent,checkpoint,algo,episodes,start_speed,max_steps,base_seed,mean_score,max_score,min_score,std_score,mean_survival_steps,std_survival_steps,mean_obstacles_passed,mean_reward,cactus_collisions,pterodactyl_collisions,truncated_episodes
+Random,,,50,11.0,3000,12345,58.06,227,27,46.78863537227817,52.38,40.86949473629445,0.44,-90.77600000000001,33,17,0
+Rule-Based,,,50,11.0,3000,12345,4339.0,4339,4339,0.0,3000.0,0.0,55.24,852.4000000000444,0,0,50
+DQN,Best,,50,11.0,3000,12345,575.84,2650,75,625.8719153309246,449.48,440.4269855492508,7.82,17.292000000000893,43,7,0
+Double DQN,Best,,50,11.0,3000,12345,462.18,1441,75,326.8715766168726,375.44,245.49461582690566,6.52,-3.0850000000003712,33,17,0
