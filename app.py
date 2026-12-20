@@ -352,86 +352,6 @@ with tab_live:
 
     paint()
 
-    if ss.running and ss.agent is not None:
-        # Simulation speed is fixed (FPS = 60 env steps per second); rendering is decoupled
-        # from it and capped at ~24 fps (pushing a frame to the browser costs far more than
-        # one env step, so frames are skipped, not slowed down).
-        # Telemetry + status refresh ~4 times per second.
-        step_period = 1.0 / float(FPS)
-        paint_period = 1.0 / 24.0
-        tele_period = 0.25
-        next_step = time.perf_counter() + step_period
-        last_paint = 0.0
-        last_tele = 0.0
-        ss.sim_rate = 0.0
-        ss.paint_rate = 0.0
-        rate_t = time.perf_counter()
-        rate_sim = 0
-        rate_paint = 0
-
-        while ss.running and not ss.done:
-            did_steps = 0
-            while (time.perf_counter() >= next_step and did_steps < 12 and not ss.done):
-                # Q-values of the decision state (before acting).
-                q_now = ss.agent.q_values(ss.state)
-                action = int(ss.agent.select_action(ss.state, explore=False))
-                next_state, reward, terminated, truncated, info = ss.env.step(action)
-
-                ss.q = q_now
-                ss.last_action = action
-                ss.last_reward = float(reward)
-                ss.state = next_state
-                ss.info = info
-                ss.terminated = bool(terminated)
-                ss.truncated = bool(truncated)
-                ss.done = bool(terminated or truncated)
-                next_step += step_period
-                did_steps += 1
-                rate_sim += 1
-
-            now = time.perf_counter()
-            if ss.done or (did_steps and now - last_paint >= paint_period):
-                rate_paint += 1
-                do_tele = ss.done or (now - last_tele >= tele_period)
-                paint(update_telemetry=do_tele)
-                last_paint = now
-                if do_tele:
-                    last_tele = now
-
-            if now - rate_t >= 1.0:
-                ss.sim_rate = rate_sim / (now - rate_t)
-                ss.paint_rate = rate_paint / (now - rate_t)
-                rate_t, rate_sim, rate_paint = now, 0, 0
-
-            if ss.done:
-                ss.episodes_played = int(ss.episodes_played) + 1
-                ss.sim_rate = 0.0
-                if ss.get("auto_play", True):
-                    # live mode: keep the crash frame visible for a moment, then start a
-                    # fresh episode on a new random track automatically
-                    time.sleep(0.8)
-                    if not ss.running:
-                        break
-                    start_new_episode()
-                    ss.running = True
-                    now = time.perf_counter()
-                    next_step = now + step_period
-                    last_paint = 0.0
-                    last_tele = 0.0
-                    rate_t, rate_sim, rate_paint = now, 0, 0
-                    continue
-                ss.running = False
-                break
-
-            # Sleep until the next scheduled step (short sleeps keep Pause responsive).
-            remaining = next_step - time.perf_counter()
-            if remaining > 0.001:
-                time.sleep(min(remaining, 0.01))
-
-            # If a slow frame made us fall far behind, resync the simulation clock.
-            if time.perf_counter() - next_step > 0.25:
-                next_step = time.perf_counter() + step_period
-
 # ---------------------------------------------------------------------------
 # Tab 2: benchmark (DQN Best vs DQN Final, uncapped, precomputed results)
 # ---------------------------------------------------------------------------
@@ -458,3 +378,87 @@ with tab_bench:
                    "Max Score is the real end-of-episode score (no 3000-step / 4500 cap).")
     else:
         st.info("logs/benchmark_uncapped.csv not found. Run the uncapped evaluation first.")
+
+# ---------------------------------------------------------------------------
+# Blocking live loop, deliberately LAST: while auto-play runs, the script sits in
+# this loop, so every element above (both tabs) must already be created.
+# ---------------------------------------------------------------------------
+if ss.running and ss.agent is not None:
+    # Simulation speed is fixed (FPS = 60 env steps per second); rendering is decoupled
+    # from it and capped at ~24 fps (pushing a frame to the browser costs far more than
+    # one env step, so frames are skipped, not slowed down).
+    # Telemetry + status refresh ~4 times per second.
+    step_period = 1.0 / float(FPS)
+    paint_period = 1.0 / 24.0
+    tele_period = 0.25
+    next_step = time.perf_counter() + step_period
+    last_paint = 0.0
+    last_tele = 0.0
+    ss.sim_rate = 0.0
+    ss.paint_rate = 0.0
+    rate_t = time.perf_counter()
+    rate_sim = 0
+    rate_paint = 0
+
+    while ss.running and not ss.done:
+        did_steps = 0
+        while (time.perf_counter() >= next_step and did_steps < 12 and not ss.done):
+            # Q-values of the decision state (before acting).
+            q_now = ss.agent.q_values(ss.state)
+            action = int(ss.agent.select_action(ss.state, explore=False))
+            next_state, reward, terminated, truncated, info = ss.env.step(action)
+
+            ss.q = q_now
+            ss.last_action = action
+            ss.last_reward = float(reward)
+            ss.state = next_state
+            ss.info = info
+            ss.terminated = bool(terminated)
+            ss.truncated = bool(truncated)
+            ss.done = bool(terminated or truncated)
+            next_step += step_period
+            did_steps += 1
+            rate_sim += 1
+
+        now = time.perf_counter()
+        if ss.done or (did_steps and now - last_paint >= paint_period):
+            rate_paint += 1
+            do_tele = ss.done or (now - last_tele >= tele_period)
+            paint(update_telemetry=do_tele)
+            last_paint = now
+            if do_tele:
+                last_tele = now
+
+        if now - rate_t >= 1.0:
+            ss.sim_rate = rate_sim / (now - rate_t)
+            ss.paint_rate = rate_paint / (now - rate_t)
+            rate_t, rate_sim, rate_paint = now, 0, 0
+
+        if ss.done:
+            ss.episodes_played = int(ss.episodes_played) + 1
+            ss.sim_rate = 0.0
+            if ss.get("auto_play", True):
+                # live mode: keep the crash frame visible for a moment, then start a
+                # fresh episode on a new random track automatically
+                time.sleep(0.8)
+                if not ss.running:
+                    break
+                start_new_episode()
+                ss.running = True
+                now = time.perf_counter()
+                next_step = now + step_period
+                last_paint = 0.0
+                last_tele = 0.0
+                rate_t, rate_sim, rate_paint = now, 0, 0
+                continue
+            ss.running = False
+            break
+
+        # Sleep until the next scheduled step (short sleeps keep Pause responsive).
+        remaining = next_step - time.perf_counter()
+        if remaining > 0.001:
+            time.sleep(min(remaining, 0.01))
+
+        # If a slow frame made us fall far behind, resync the simulation clock.
+        if time.perf_counter() - next_step > 0.25:
+            next_step = time.perf_counter() + step_period
