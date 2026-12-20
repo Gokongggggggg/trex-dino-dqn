@@ -370,8 +370,7 @@ with tab_bench:
             "mean_survival_steps": "Avg Steps", "cactus_deaths": "Cactus Deaths",
             "bird_deaths": "Bird Deaths",
         })
-        cols = ["Checkpoint", "Seeds", "Mean Score", "Median", "Min Score", "Max Score",
-                "Std Score", "Avg Steps", "Cactus Deaths", "Bird Deaths"]
+        cols = ["Checkpoint", "Mean Score", "Min Score", "Max Score"]
         st.dataframe(view[cols].round(1), hide_index=True, width="stretch")
         st.bar_chart(pd.Series(b["mean_score"].values, index=b["checkpoint"].values), height=240)
         st.caption("DQN Best = ep 1500 checkpoint, DQN Final = ep 2842 checkpoint. "
