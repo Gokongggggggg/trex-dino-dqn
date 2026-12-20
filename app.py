@@ -3,7 +3,7 @@ app.py - Streamlit web app for the Autonomous T-Rex Dino Runner RL project.
 
 Implements PRD section 5 (FR-01 .. FR-06):
   FR-01  Agent & checkpoint selector (sidebar)
-  FR-02  Live gameplay viewer with Start / Pause / Reset
+  FR-02  Live gameplay viewer with Start / Pause / Reset (no step cap: plays until crash)
   FR-03  Live telemetry & Q-value bar chart (Run / Jump / Duck)
   FR-04  Benchmark tab (static DQN Best vs DQN Final uncapped table from logs/)
   FR-06  Fixed simulation speed (FPS = 60 steps/second; rendering capped at ~24 fps)
@@ -69,7 +69,7 @@ def load_agent_cached(path, _mtime):
 def init_state():
     ss = st.session_state
     if "env" not in ss:
-        ss.env = DinoEnv(max_steps=dino_env.MAX_STEPS)
+        ss.env = DinoEnv(max_steps=None)   # live demo: no step cap, play until crash
         ss.agent = None
         ss.agent_name = None
         ss.active_sig = None
@@ -277,7 +277,7 @@ if desired_sig != ss.active_sig:
     ss.active_sig = desired_sig
     ss.agent_name = agent_name
     ss.running = False
-    ss.env = DinoEnv(max_steps=dino_env.MAX_STEPS)
+    ss.env = DinoEnv(max_steps=None)   # live demo: no step cap, play until crash
     if agent_name == "Rule-Based":
         ss.agent = RuleBasedAgent()
     elif ckpt_path:

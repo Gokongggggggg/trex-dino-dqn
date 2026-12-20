@@ -236,7 +236,7 @@ class DinoEnv:
     ACTION_DUCK = ACTION_DUCK
 
     def __init__(self, max_steps=MAX_STEPS, seed=None, render_mode=None):
-        self.max_steps = int(max_steps)
+        self.max_steps = None if max_steps is None else int(max_steps)
         self.render_mode = render_mode
         self.rng = np.random.default_rng(seed)
         self.reset(seed=seed)
@@ -355,7 +355,7 @@ class DinoEnv:
                 reward += REWARD_CRASH
                 break
 
-        truncated = (not terminated) and (self.steps >= self.max_steps)
+        truncated = (not terminated) and (self.max_steps is not None) and (self.steps >= self.max_steps)
 
         info = self._get_info()
         info["terminated"] = terminated

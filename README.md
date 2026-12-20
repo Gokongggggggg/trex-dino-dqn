@@ -238,7 +238,7 @@ Hard dense-combo env at max speed from step 0.)
 | **Physics** | `GRAVITY=1.0`, `JUMP_VEL=15` (apex ~112 px at jump frame ~15, air time ~31 frames) |
 | **Spawning** | Gap between obstacles = `Uniform(28, 50)` frames x speed |
 | **Reward** | `+0.1` per surviving step · `+10.0` per obstacle passed · `-100.0` on collision · `-0.05` for JUMP/DUCK with no obstacle within 25 frames |
-| **Episode end** | `terminated` = collision (cactus / pterodactyl), `truncated` = step cap (`--max-steps`, default 2000 training / 3000 evaluation) |
+| **Episode end** | `terminated` = collision (cactus / pterodactyl), `truncated` = step cap (`--max-steps`, default 2000 training / 3000 evaluation). The live app demo uses `max_steps=None`: **no cap at all**, the dino plays honestly until it crashes |
 | **Score** | Chrome-style `int(distance / 10)` - at 3000 steps and speed 15 the cap is **4500** |
 
 `DinoEnv` follows the Gymnasium API: `obs, info = env.reset(seed=...)`,
@@ -304,7 +304,7 @@ is not rigid):
 | PRD item | Where |
 | --- | --- |
 | FR-01 Agent & checkpoint selector | sidebar: agent dropdown + checkpoint dropdown (`Best`, `Final` only) - `Best` is the default. Changing the agent/checkpoint restarts a fresh episode (auto-play keeps going). |
-| FR-02 Live gameplay viewer | **Live Demo** tab: full-width 800x190 rendered frames (scaled as large as the page allows) + `Start` / `Pause` / `Reset` (works mid-episode). **Live auto-play is ON by default** (sidebar checkbox "Live auto-play (continuous)"): the game starts playing immediately when the page loads and automatically continues with a new random track after every crash (0.8 s pause on the crash frame). Pause stops it, Start continues, Reset forces a new episode. Every new episode gets a new random track seed automatically (no seed input); the seed is shown as "Track seed" in the telemetry. |
+| FR-02 Live gameplay viewer | **Live Demo** tab: full-width 800x190 rendered frames (scaled as large as the page allows) + `Start` / `Pause` / `Reset` (works mid-episode). **No step cap**: the env runs with `max_steps=None`, so the dino plays until it actually crashes (truncation never happens in the live demo). **Live auto-play is ON by default** (sidebar checkbox "Live auto-play (continuous)"): the game starts playing immediately when the page loads and automatically continues with a new random track after every crash (0.8 s pause on the crash frame). Pause stops it, Start continues, Reset forces a new episode. Every new episode gets a new random track seed automatically (no seed input); the seed is shown as "Track seed" in the telemetry. |
 | FR-03 Live telemetry & Q-value inspector | panel below the game: score, action, speed, obstacles passed, survival steps, episode, track seed + live Q-value bars for Run / Jump / Duck (argmax highlighted) |
 | FR-04 Benchmark tab | **Benchmark** tab: static table with no input widgets: **DQN Best vs DQN Final only**, played until crash (no step cap, max score is the real death score), 22 identical seeds. Columns: Seeds, Mean, Median, Min, Max, Std, Avg Steps, Cactus/Bird Deaths + mean-score bar chart. Loaded from `logs/benchmark_uncapped.csv`. (The earlier 100-episode capped table remains in `logs/benchmark.csv` for reference.) |
 | FR-05 Training analytics tab | removed from the UI on request; training logs/CSVs are still written by `train.py` (`logs/dqn_log.csv`, `logs/doubledqn_log.csv`) and can be plotted from a notebook/CLI |
