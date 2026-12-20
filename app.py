@@ -373,7 +373,8 @@ with tab_bench:
         cols = ["Checkpoint", "Mean Score", "Min Score", "Max Score"]
         st.dataframe(view[cols].round(1), hide_index=True, width="stretch")
         st.bar_chart(pd.Series(b["mean_score"].values, index=b["checkpoint"].values), height=240)
-        st.caption("DQN Best = ep 1500 checkpoint, DQN Final = ep 2842 checkpoint. "
+        st.caption("Rule-Based = fixed 8-frame heuristic (dies on every combo). "
+                   "DQN Best = ep 1500 checkpoint, DQN Final = ep 2842 checkpoint. "
                    "Max Score is the real end-of-episode score (no 3000-step / 4500 cap).")
     else:
         st.info("logs/benchmark_uncapped.csv not found. Run the uncapped evaluation first.")

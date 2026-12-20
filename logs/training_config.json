@@ -261,8 +261,19 @@
   },
   "benchmark_uncapped_dqn_best_vs_final": {
     "file": "logs/benchmark_uncapped.csv",
-    "note": "Hard-only env, max speed 15 from step 0, epsilon=0, played until crash (no step cap), 22 seeds (12345-12356, 23456-23465); what the app Benchmark tab shows",
+    "note": "Hard-only env, max speed 15 from step 0, epsilon=0, played until crash (no step cap), 22 seeds (12345-12356, 23456-23465); what the app Benchmark tab shows | Rule-Based added on the same 22 seeds (uncapped): mean 218.8, 22/22 bird deaths",
     "agents": {
+      "Rule-Based": {
+        "episodes": 22,
+        "mean_score": 218.8,
+        "median_score": 54.0,
+        "min_score": 54,
+        "max_score": 1228,
+        "std_score": 274.3,
+        "mean_survival_steps": 146.0,
+        "cactus_deaths": 0,
+        "bird_deaths": 22
+      },
       "DQN Best": {
         "episodes": 22,
         "mean_score": 13320.6,

@@ -1,3 +1,4 @@
 checkpoint,episodes,mean_score,median_score,min_score,max_score,std_score,mean_survival_steps,cactus_deaths,bird_deaths
+Rule-Based,22,218.8,54.0,54,1228,274.3,146.0,0,22
 DQN Best,22,13320.6,10310.0,717,41887,12066.2,8880.6,0,22
 DQN Final,22,36245.1,31939.5,981,85429,25495.2,24163.5,22,0

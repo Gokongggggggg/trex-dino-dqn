@@ -148,6 +148,7 @@ running the two processes in parallel.
 
    | Checkpoint | Mean | Min | Max |
    | --- | ---: | ---: | ---: |
+   | Rule-Based | 218.8 | 54 | 1228 |
    | DQN Best (ep 1500) | 13,320.6 | 717 | 41,887 |
    | DQN Final (ep 2842) | **36,245.1** | 981 | **85,429** |
 
@@ -169,7 +170,7 @@ running the two processes in parallel.
   obstacles passed, survival steps, episode, track seed, plus live Q-value bars for
   Run/Jump/Duck.
 * **Benchmark tab**: static table + mean-score bar chart, no input widgets and no Run
-  button: **DQN Best vs DQN Final**, uncapped, 22 seeds, loaded from
+  button: **Rule-Based, DQN Best and DQN Final**, uncapped, 22 seeds, loaded from
   `logs/benchmark_uncapped.csv`. Table columns: Checkpoint, Mean Score, Min Score, Max Score.
 * Fixed simulation speed **FPS = 60 simulation steps/second** (no slider): the loop advances
   the env on a wall-clock schedule; rendering is decoupled and capped at ~24 fps;
@@ -364,6 +365,7 @@ raw logs in `runs/v5/uncapped_eval.log` (first 12 seeds),
 
 | Checkpoint | Seeds | Mean | Median | Min | Max | Std | Avg Steps | Cactus deaths | Bird deaths |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rule-Based | 22 | 218.8 | 54 | 54 | 1228 | 274.3 | 146.0 | 0 | 22 |
 | DQN Best (ep 1500) | 22 | 13,320.6 | 10,310 | 717 | 41,887 | 12,066.2 | 8,880.6 | 0 | 22 |
 | DQN Final (ep 2842) | 22 | **36,245.1** | **31,939.5** | 981 | **85,429** | 25,495.2 | **24,163.5** | 22 | 0 |
 
