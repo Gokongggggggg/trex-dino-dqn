@@ -5,9 +5,8 @@ Implements PRD section 5 (FR-01 .. FR-06):
   FR-01  Agent & checkpoint selector (sidebar)
   FR-02  Live gameplay viewer with Start / Pause / Reset
   FR-03  Live telemetry & Q-value bar chart (Run / Jump / Duck)
-  FR-04  Batch benchmark tab (deterministic evaluation, same seeds per agent)
-  FR-05  Training analytics tab (reward, moving-average score, loss, epsilon)
-  FR-06  Simulation speed control (FPS slider 15-60)
+  FR-04  Benchmark tab (static DQN Best vs DQN Final uncapped table from logs/)
+  FR-06  Fixed simulation speed (FPS = 60 steps/second; rendering capped at ~24 fps)
 
 Run (PowerShell):
     .\\.venv\\Scripts\\Activate.ps1
@@ -39,6 +38,7 @@ CKPT_DIR = os.path.join(BASE_DIR, "checkpoints")
 LOG_DIR = os.path.join(BASE_DIR, "logs")
 
 AGENT_LABELS = ["Rule-Based", "DQN", "Double DQN"]
+FPS = 60                      # fixed simulation speed in env steps per second
 AGENT_CKPT_PREFIX = {"DQN": "dqn", "Double DQN": "doubledqn"}
 ACTION_NAMES = {0: "RUN", 1: "JUMP", 2: "DUCK"}
 
@@ -227,9 +227,6 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("🦖 T-Rex Dino Runner - DQN Best vs Final")
-st.caption("COMP6826001 Deep Learning · Final Project - custom 2D Dino environment with an 11-feature "
-           "state vector. Trained with DQN and Double DQN (PyTorch); the benchmark focuses on "
-           "DQN Best vs DQN Final.")
 
 # ---------------------------------------------------------------------------
 # Sidebar: FR-01 agent & checkpoint selector, FR-02 controls, FR-06 FPS
@@ -257,8 +254,6 @@ with st.sidebar:
                      f"Train first: `python train.py --algo {'double' if agent_name == 'Double DQN' else 'dqn'}`")
 
     st.divider()
-    fps = st.slider("FPS - simulation speed (FR-06)", min_value=15, max_value=60, value=30, step=1,
-                    key="sel_fps")
 
     b1, b2 = st.columns(2)
     b1.button("▶ Start", on_click=cb_start, width="stretch", key="btn_start")
@@ -269,18 +264,6 @@ with st.sidebar:
                 help="Plays episode after episode automatically with a new random track each time. "
                      "Press Pause to stop, Start to continue.")
     st.caption("Every Start / Reset generates a new random track seed automatically.")
-
-    with st.expander("Model & state space"):
-        st.markdown(
-            "**Environment** Hard-only: dense gaps + close cactus-then-high-bird combos, "
-            "max speed 15 from step 0  \n"
-            "**Network** `Linear(11,128) → ReLU → Linear(128,128) → ReLU → Linear(128,3)`  \n"
-            "**Actions** 0 = Run/Idle · 1 = Jump · 2 = Duck (fast-fall in air)  \n"
-            "**Reward** +0.1 alive/step · +10 obstacle passed · −100 collision · −0.05 spam  \n"
-            "**Checkpoints** `Best` = highest greedy validation score during training · "
-            "`Final` = weights at the last training episode (ep 2842, strongest here)  \n"
-            "**State vector (11)**: `" + "`, `".join(dino_env.STATE_FEATURES) + "`"
-        )
 
 # ---------------------------------------------------------------------------
 # Keep the active agent in sync with the selector (rebuilds on any change)
@@ -358,7 +341,7 @@ with tab_live:
             sim = float(ss.get("sim_rate") or 0.0)
             ren = float(ss.get("paint_rate") or 0.0)
             if sim > 0:
-                status_ph.caption(f"▶ Running - simulation {sim:.0f} steps/s (FPS setting) · "
+                status_ph.caption(f"▶ Running - simulation {sim:.0f} steps/s · "
                                   f"rendered {ren:.0f} frames/s")
             else:
                 status_ph.caption("▶ Running…")
@@ -370,12 +353,11 @@ with tab_live:
     paint()
 
     if ss.running and ss.agent is not None:
-        # The FPS slider sets the simulation speed in env steps per second. The
-        # simulation advances on a wall-clock schedule; rendering is decoupled from it
-        # and capped at ~24 fps (pushing a frame to the browser costs far more than one
-        # env step, so at high FPS settings frames are skipped, not slowed down).
+        # Simulation speed is fixed (FPS = 60 env steps per second); rendering is decoupled
+        # from it and capped at ~24 fps (pushing a frame to the browser costs far more than
+        # one env step, so frames are skipped, not slowed down).
         # Telemetry + status refresh ~4 times per second.
-        step_period = 1.0 / float(ss.sel_fps)
+        step_period = 1.0 / float(FPS)
         paint_period = 1.0 / 24.0
         tele_period = 0.25
         next_step = time.perf_counter() + step_period
