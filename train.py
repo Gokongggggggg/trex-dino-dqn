@@ -38,7 +38,7 @@ from env import DinoEnv
 from agent import DQNAgent, RuleBasedAgent, load_agent
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ALGO_TAGS = {"dqn": "dqn", "double": "doubledqn"}
+ALGO_TAGS = {"dqn": "dqn"}
 
 LOG_COLUMNS = [
     "episode", "reward", "score", "steps", "obstacles_passed", "max_speed",
@@ -136,17 +136,16 @@ def train_agent(
 
     tag = ALGO_TAGS[algo]
     assert algo in ALGO_TAGS, f"unknown algo {algo!r}"
-    double = algo == "double"
     eps_start = 1.0
     agent = DQNAgent(
-        double=double, seed=seed, device=device, gamma=gamma, lr=lr,
+        seed=seed, device=device, gamma=gamma, lr=lr,
         buffer_capacity=buffer_capacity, batch_size=batch_size,
         target_update_every=target_update_every, epsilon_start=eps_start,
         epsilon_end=eps_end, tau=tau,
     )
     env = DinoEnv(max_steps=max_steps, seed=seed)
     ckpt_set = set(int(e) for e in (checkpoint_episodes or []) if 0 < int(e) < episodes)
-    final_extra = "Double DQN" if double else "DQN"
+    final_extra = "DQN"
     val_base_seed = 9_000_000 + int(seed) * 1000   # independent of training/benchmark seeds
     best_val = -1.0
     best_ep = None
@@ -453,7 +452,7 @@ def main(argv=None):
             return 1
     else:
         for algo in algos:
-            label = "Double DQN" if algo == "double" else "DQN"
+            label = "DQN"
             print(f"\n=== Training {label}: {args.episodes} episodes | seed {args.seed} | "
                   f"max_steps {args.max_steps} | device {device} ===")
             rows, meta = train_agent(
@@ -520,7 +519,7 @@ def main(argv=None):
             ("Rule-Based", "", RuleBasedAgent()),
         ]
         for algo in algos:
-            label = "Double DQN" if algo == "double" else "DQN"
+            label = "DQN"
             tag = ALGO_TAGS[algo]
             best_p = os.path.join(args.save_dir, f"{tag}_best.pth")
             final_p = os.path.join(args.save_dir, checkpoint_filename(algo, final=True))

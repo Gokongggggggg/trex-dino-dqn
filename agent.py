@@ -1,5 +1,5 @@
 """
-agent.py - Replay buffer, MLP Q-network, DQN / Double DQN agents, and baselines.
+agent.py - Replay buffer, MLP Q-network, DQN agent, and baselines.
 
 Implements PRD section 4.E:
   * Network (MLP): Linear(11, 128) -> ReLU -> Linear(128, 128) -> ReLU -> Linear(128, 3)
@@ -7,7 +7,6 @@ Implements PRD section 4.E:
   * Experience replay (50,000), batch_size = 64
   * Target network with hard update every 500 gradient steps
   * Epsilon-greedy decay 1.0 -> 0.01 (decay = 0.995 per episode)
-  * Standard DQN and Double DQN (action selection by policy net, evaluation by target net)
 
 Also contains the non-learning baseline used for comparison:
   * RuleBasedAgent   - static hand-crafted heuristic (jump / duck thresholds)
@@ -84,7 +83,7 @@ class QNetwork(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# DQN / Double DQN agent
+# DQN agent
 # ---------------------------------------------------------------------------
 class DQNAgent:
     def __init__(
@@ -100,7 +99,6 @@ class DQNAgent:
         epsilon_start=1.0,
         epsilon_end=0.01,
         epsilon_decay=0.995,
-        double=False,
         device="cpu",
         seed=42,
         tau=0.0,
@@ -116,7 +114,6 @@ class DQNAgent:
         self.epsilon_start = float(epsilon_start)
         self.epsilon_end = float(epsilon_end)
         self.epsilon_decay = float(epsilon_decay)
-        self.double = bool(double)
         self.tau = float(tau)        # > 0: Polyak soft target update per gradient step
         self.device = torch.device(device)
         self.rng = np.random.default_rng(seed)
@@ -168,13 +165,8 @@ class DQNAgent:
 
         q_sa = self.policy_net(states_t).gather(1, actions_t)
         with torch.no_grad():
-            if self.double:
-                # Double DQN: policy net selects the next action, target net evaluates it.
-                next_actions = self.policy_net(next_t).argmax(dim=1, keepdim=True)
-                next_q = self.target_net(next_t).gather(1, next_actions)
-            else:
-                # Standard DQN: target net both selects and evaluates (max).
-                next_q = self.target_net(next_t).max(dim=1, keepdim=True).values
+            # DQN: the target net both selects and evaluates the next action (max).
+            next_q = self.target_net(next_t).max(dim=1, keepdim=True).values
             target = rewards_t + self.gamma * (1.0 - dones_t) * next_q
 
         loss = F.smooth_l1_loss(q_sa, target)
@@ -205,7 +197,7 @@ class DQNAgent:
     # ------------------------------------------------------------ persistence
     @property
     def algo(self):
-        return "double_dqn" if self.double else "dqn"
+        return "dqn"
 
     def get_config(self):
         return {
@@ -221,7 +213,6 @@ class DQNAgent:
             "epsilon_start": self.epsilon_start,
             "epsilon_end": self.epsilon_end,
             "epsilon_decay": self.epsilon_decay,
-            "double": self.double,
             "tau": self.tau,
         }
 
@@ -259,7 +250,6 @@ def load_agent(path, device="cpu"):
         action_dim=cfg.get("action_dim", dino_env.N_ACTIONS),
         hidden_dim=cfg.get("hidden_dim", 128),
         gamma=cfg.get("gamma", 0.99),
-        double=bool(cfg.get("double", ckpt.get("algo") == "double_dqn")),
         device=device,
     )
     agent.load(path)
