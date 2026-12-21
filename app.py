@@ -5,7 +5,7 @@ Implements PRD section 5 (FR-01 .. FR-06):
   FR-01  Agent & checkpoint selector (sidebar)
   FR-02  Live gameplay viewer with Start / Pause / Reset (no step cap: plays until crash)
   FR-03  Live telemetry & Q-value bar chart (Run / Jump / Duck)
-  FR-04  Benchmark tab (static DQN Best vs DQN Final uncapped table from logs/)
+  FR-04  Benchmark tab (static uncapped table: Rule-Based vs Q-Table vs DQN)
   FR-06  Fixed simulation speed (FPS = 60 steps/second; rendering capped at ~24 fps)
 
 Run (PowerShell):
@@ -31,28 +31,33 @@ import streamlit as st
 
 import env as dino_env
 from env import DinoEnv
-from agent import RuleBasedAgent, load_agent
+from agent import QTableAgent, RuleBasedAgent, load_agent
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CKPT_DIR = os.path.join(BASE_DIR, "checkpoints")
 LOG_DIR = os.path.join(BASE_DIR, "logs")
 
-AGENT_LABELS = ["Rule-Based", "DQN", "Double DQN"]
+AGENT_LABELS = ["Rule-Based", "DQN", "Double DQN", "Q-Table"]
 FPS = 60                      # fixed simulation speed in env steps per second
-AGENT_CKPT_PREFIX = {"DQN": "dqn", "Double DQN": "doubledqn"}
+AGENT_CKPT_PREFIX = {"DQN": "dqn", "Double DQN": "doubledqn", "Q-Table": "qtable"}
 ACTION_NAMES = {0: "RUN", 1: "JUMP", 2: "DUCK"}
 
-st.set_page_config(page_title="T-Rex Dino RL - DQN Best vs Final", page_icon="🦖", layout="wide")
+st.set_page_config(page_title="T-Rex Dino RL - Rule-Based vs Q-Table vs DQN", page_icon="🦖", layout="wide")
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 def list_checkpoints(prefix):
-    """Return [(label, path), ...] limited to the two checkpoints we use:
-    Best (best greedy validation score during training) and Final (last episode)."""
+    """Return [(label, path), ...] for the sidebar checkpoint dropdown.
+    DQN uses only its final checkpoint (the validation-picked Best was dropped from the
+    project), Double DQN keeps Best and Final, Q-Table is a single JSON file."""
+    if prefix == "qtable":
+        path = os.path.join(CKPT_DIR, "qtable_final.json")
+        return [("Final", path)] if os.path.exists(path) else []
+    tags = (("final", "Final"),) if prefix == "dqn" else (("best", "Best"), ("final", "Final"))
     items = []
-    for tag, label in (("best", "Best"), ("final", "Final")):
+    for tag, label in tags:
         path = os.path.join(CKPT_DIR, f"{prefix}_{tag}.pth")
         if os.path.exists(path):
             items.append((label, path))
@@ -61,7 +66,10 @@ def list_checkpoints(prefix):
 
 @st.cache_resource(show_spinner=False)
 def load_agent_cached(path, _mtime):
-    """Load a DQN checkpoint once per file version (cached in the Streamlit server)."""
+    """Load a DQN checkpoint (.pth) or a Q-table (.json) once per file version."""
+    if path.endswith(".json"):
+        agent, _payload = QTableAgent.load(path)
+        return agent
     agent, _ckpt = load_agent(path, device="cpu")
     return agent
 
@@ -226,7 +234,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🦖 T-Rex Dino Runner - DQN Best vs Final")
+st.title("🦖 T-Rex Dino Runner - Rule-Based vs Q-Table vs DQN")
 
 # ---------------------------------------------------------------------------
 # Sidebar: FR-01 agent & checkpoint selector, FR-02 controls, FR-06 FPS
@@ -250,8 +258,10 @@ with st.sidebar:
             ckpt_label = sel
             ckpt_path = dict(items)[sel]
         else:
-            st.error(f"No `{prefix}_*.pth` checkpoint found in `checkpoints/`. "
-                     f"Train first: `python train.py --algo {'double' if agent_name == 'Double DQN' else 'dqn'}`")
+            train_cmd = "python train_qtable.py" if agent_name == "Q-Table" else \
+                f"python train.py --algo {'double' if agent_name == 'Double DQN' else 'dqn'}"
+            st.error(f"No `{prefix}_*` checkpoint found in `checkpoints/`. "
+                     f"Train first: `{train_cmd}`")
 
     st.divider()
 
@@ -353,10 +363,10 @@ with tab_live:
     paint()
 
 # ---------------------------------------------------------------------------
-# Tab 2: benchmark (DQN Best vs DQN Final, uncapped, precomputed results)
+# Tab 2: benchmark (Rule-Based vs Q-Table vs DQN, uncapped, precomputed results)
 # ---------------------------------------------------------------------------
 with tab_bench:
-    st.markdown("#### Benchmark: DQN Best vs DQN Final")
+    st.markdown("#### Benchmark: Rule-Based vs Q-Table vs DQN")
     uncapped_path = os.path.join(LOG_DIR, "benchmark_uncapped.csv")
     if os.path.exists(uncapped_path):
         b = pd.read_csv(uncapped_path)
@@ -374,7 +384,8 @@ with tab_bench:
         st.dataframe(view[cols].round(1), hide_index=True, width="stretch")
         st.bar_chart(pd.Series(b["mean_score"].values, index=b["checkpoint"].values), height=240)
         st.caption("Rule-Based = fixed 8-frame heuristic (dies on every combo). "
-                   "DQN Best = ep 1500 checkpoint, DQN Final = ep 2842 checkpoint. "
+                   "Q-Table = tabular Q-learning on a discretized state (350k steps, no neural net). "
+                   "DQN = final checkpoint (ep 2842). "
                    "Max Score is the real end-of-episode score (no 3000-step / 4500 cap).")
     else:
         st.info("logs/benchmark_uncapped.csv not found. Run the uncapped evaluation first.")

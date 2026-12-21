@@ -14,6 +14,7 @@ Also contains the non-learning baseline used for comparison:
 """
 from __future__ import annotations
 
+import json
 import os
 
 import numpy as np
@@ -263,6 +264,130 @@ def load_agent(path, device="cpu"):
     )
     agent.load(path)
     return agent, ckpt
+
+
+def encode_qtable_state(state):
+    """Discretize the 11-feature state into a compact integer key for tabular Q-learning.
+
+    Dino vertical: ground (1 code) or airborne 4 height bands x 2 velocity signs.
+    Obstacle 1: kind (none / cactus / low / mid / high bird) x distance bucket (7) x width bucket (2).
+    Obstacle 2: kind (none / cactus / low / mid / high bird) x distance bucket (5).
+    """
+    s = np.asarray(state, dtype=np.float32)
+    y = float(s[0]) * dino_env.MAX_JUMP_HEIGHT
+    vy = float(s[1])
+    speed = max(float(s[3]) * dino_env.MAX_SPEED, 1e-6)
+
+    if y <= 0.5:
+        yc = 0
+    else:
+        band = min(3, int(y / (dino_env.MAX_JUMP_HEIGHT / 4.0)))
+        yc = 1 + band * 2 + (1 if vy > 0 else 0)          # 1..8
+
+    def kind(w, oy):
+        if w <= 1e-6:
+            return 0                                       # none
+        if oy <= 1e-6:
+            return 1                                       # cactus
+        if oy < dino_env.DUCK_H:
+            return 2                                       # low bird (must jump)
+        if oy < dino_env.DINO_H:
+            return 3                                       # mid bird (must duck)
+        return 4                                           # high bird
+
+    d1 = float(s[4]) * dino_env.WORLD_W
+    w1 = float(s[5]) * dino_env.MAX_OBS_W
+    oy1 = float(s[7]) * dino_env.Y_NORM
+    k1 = kind(w1, oy1)
+    if k1 == 0:
+        db1, wb1 = 0, 0
+    else:
+        fr1 = d1 / speed
+        db1 = (0 if fr1 <= 4 else 1 if fr1 <= 8 else 2 if fr1 <= 12 else
+               3 if fr1 <= 16 else 4 if fr1 <= 24 else 5 if fr1 <= 40 else 6)
+        wb1 = 0 if w1 <= 24.0 else 1
+    f1 = (k1 * 7 + db1) * 2 + wb1                          # 70 values
+
+    d2 = float(s[8]) * dino_env.WORLD_W
+    w2 = float(s[9]) * dino_env.MAX_OBS_W
+    oy2 = float(s[10]) * dino_env.Y_NORM
+    k2 = kind(w2, oy2)
+    if k2 == 0:
+        db2 = 0
+    else:
+        fr2 = d2 / speed
+        db2 = 0 if fr2 <= 12 else 1 if fr2 <= 20 else 2 if fr2 <= 30 else 3 if fr2 <= 40 else 4
+    f2 = k2 * 5 + db2                                      # 25 values
+
+    return (yc * 70 + f1) * 25 + f2
+
+
+class QTableAgent:
+    """Tabular Q-learning over a discretized version of the 11-feature state.
+
+    No neural network: Q(s, a) lives in a dictionary keyed by `encode_qtable_state`.
+    Learns online with epsilon-greedy exploration (1-step Q-learning update).
+    """
+
+    name = "Q-Table"
+
+    def __init__(self, alpha=0.1, gamma=0.99, epsilon=1.0, epsilon_end=0.05, seed=None):
+        self.alpha = float(alpha)
+        self.gamma = float(gamma)
+        self.epsilon = float(epsilon)
+        self.epsilon_end = float(epsilon_end)
+        self.rng = np.random.default_rng(seed)
+        self.q = {}                                        # int key -> np.ndarray(3)
+
+    def _row(self, key):
+        row = self.q.get(key)
+        if row is None:
+            row = np.zeros(dino_env.N_ACTIONS, dtype=np.float64)
+            self.q[key] = row
+        return row
+
+    def q_values(self, state):
+        row = self.q.get(encode_qtable_state(state))
+        return None if row is None else row.copy()
+
+    def select_action(self, state, explore=True):
+        key = encode_qtable_state(state)
+        row = self._row(key)
+        if explore and self.rng.random() < self.epsilon:
+            return int(self.rng.integers(dino_env.N_ACTIONS))
+        return int(np.argmax(row))
+
+    def update(self, state, action, reward, next_state, terminated):
+        key = encode_qtable_state(state)
+        nxt = encode_qtable_state(next_state)
+        row = self._row(key)
+        nrow = self.q.get(nxt)
+        target = float(reward) + (0.0 if terminated else
+                                  self.gamma * (float(nrow.max()) if nrow is not None else 0.0))
+        row[action] += self.alpha * (target - row[action])
+
+    def save(self, path, extra=None):
+        payload = {
+            "algo": "q_table",
+            "config": {"alpha": self.alpha, "gamma": self.gamma, "epsilon": self.epsilon},
+            "q": {str(k): [float(x) for x in v] for k, v in self.q.items()},
+        }
+        if extra:
+            payload.update(extra)
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(payload, f)
+        return path
+
+    @classmethod
+    def load(cls, path):
+        with open(path, encoding="utf-8") as f:
+            payload = json.load(f)
+        cfg = payload.get("config", {})
+        agent = cls(alpha=cfg.get("alpha", 0.1), gamma=cfg.get("gamma", 0.99),
+                    epsilon=0.0, epsilon_end=0.0)
+        agent.q = {int(k): np.asarray(v, dtype=np.float64) for k, v in payload.get("q", {}).items()}
+        return agent, payload
 
 
 # ---------------------------------------------------------------------------

@@ -1,8 +1,9 @@
-# 🦖 T-Rex Dino Runner - DQN Best vs Final
+# 🦖 T-Rex Dino Runner - Rule-Based vs Q-Table vs DQN
 
 Autonomous T-Rex Dino runner agent using a **feature-based Deep Q-Network (DQN)** on a
-custom 2D environment with an **11-feature state vector** (no pixels, no CNN), plus a
-**Streamlit** web app to watch the agent play live, inspect Q-values and read the
+custom 2D environment with an **11-feature state vector** (no pixels, no CNN), compared
+against a **Rule-Based** heuristic and a **tabular Q-learning (Q-Table)** baseline, plus a
+**Streamlit** web app to watch every agent play live, inspect Q-values and read the
 benchmark results.
 
 The environment is **Hard-only**: dense gaps with close "cactus then high-bird" combos and
@@ -10,10 +11,9 @@ The environment is **Hard-only**: dense gaps with close "cactus then high-bird" 
 Rule-Based heuristic loses on every single episode and only an RL agent that uses the
 second obstacle's features (`obs2_dist` / `obs2_y`) survives. There is no Normal mode.
 
-The benchmark comparison in this project is **DQN Best (ep 1500) vs DQN Final (ep 2842)**,
-played until crash (no step cap). Double DQN was also trained during the project, but its
-best checkpoint tied with DQN Best (t = 0.75) and its final checkpoint was much weaker,
-so the focus moved to DQN Best vs DQN Final.
+The benchmark compares three agents, played until crash (no step cap, 22 identical seeds):
+**Rule-Based**, **Q-Table** (tabular Q-learning on a discretized state) and **DQN**
+(final checkpoint, ep 2842). Result: DQN 36,245 mean, Q-Table 2,242, Rule-Based 219.
 
 ---
 
@@ -24,30 +24,35 @@ dino/
 ├── env.py                  # The environment: physics, 11-feature state, collision, Hard-only
 │                           #   dense-combo spawning, reward, PIL frame renderer
 ├── agent.py                # ReplayBuffer, MLP Q-network (11-128-128-3), DQNAgent (DQN and
-│                           #   Double DQN), RuleBasedAgent baseline, checkpoint load/save
-├── train.py                # Training loop (train_agent), greedy validation + Best checkpoint,
-│                           #   evaluate_agent / benchmark_agents, CSV/JSON logging, CLI
+│                           #   Double DQN), QTableAgent + encode_qtable_state (tabular
+│                           #   Q-learning on a discretized state), RuleBasedAgent baseline
+├── train.py                # DQN training loop (train_agent), greedy validation, evaluate_agent
+│                           #   / benchmark_agents, CSV/JSON logging, CLI
+├── train_qtable.py         # Tabular Q-learning training baseline (same env, seeds, budget):
+│                           #   350k env steps -> checkpoints/qtable_final.json + logs/qtable_log.csv
 ├── app.py                  # Streamlit web app: Live Demo tab (full-width uncapped game,
 │                           #   auto-play, telemetry, Q-value bars) + Benchmark tab (static
-│                           #   DQN Best vs DQN Final table)
+│                           #   Rule-Based vs Q-Table vs DQN table)
 ├── requirements.txt        # torch, numpy, pandas, matplotlib, streamlit, pillow
 ├── plan.md                 # Product Requirements Document (PRD) from the course
 ├── README.md               # This file
 ├── checkpoints/            # Final trained weights (v5 run, seed 42)
-│   ├── dqn_best.pth        #   DQN Best (ep 1500, highest greedy validation score)
-│   ├── dqn_final.pth       #   DQN Final (ep 2842, last episode = strongest snapshot)
+│   ├── dqn_final.pth       #   DQN final (ep 2842) -> the DQN entry in the benchmark
+│   ├── dqn_best.pth        #   DQN Best (ep 1500, validation pick) - on disk, NOT in the benchmark
 │   ├── dqn_ep50.pth, dqn_ep300.pth, dqn_ep500.pth, dqn_ep1000.pth   # periodic snapshots
+│   ├── qtable_final.json   #   Q-Table (tabular Q-learning, 1,577 visited states)
 │   ├── doubledqn_best.pth  #   Double DQN Best (ep 275) - kept for reference
 │   ├── doubledqn_final.pth #   Double DQN Final (ep 2996) - kept for reference
 │   └── doubledqn_ep50.pth, doubledqn_ep300.pth, doubledqn_ep500.pth, doubledqn_ep1000.pth
 ├── logs/                   # Results of the final (v5) run
-│   ├── benchmark_uncapped.csv  # DQN Best vs DQN Final, played until crash (22 seeds);
+│   ├── benchmark_uncapped.csv  # Rule-Based, Q-Table, DQN played until crash (22 seeds);
 │   │                           #   this is what the app Benchmark tab shows
 │   ├── benchmark.csv           # capped reference benchmark (100 ep, max 3000 steps)
-│   ├── dqn_log.csv             # per-episode training log: reward, score, steps, epsilon,
-│   │                           #   avg_loss, val_score, env_steps, elapsed_s ...
+│   ├── qtable_log.csv          # per-episode Q-Table training log
+│   ├── dqn_log.csv             # per-episode DQN training log (reward, score, steps, epsilon,
+│   │                           #   avg_loss, val_score, env_steps, elapsed_s ...)
 │   ├── doubledqn_log.csv       # same columns for Double DQN
-│   └── training_config.json    # all hyperparameters, run metadata, benchmarks, conclusions
+│   └── training_config.json    # hyperparameters, run metadata, benchmarks, conclusions
 ├── runs/                   # Experiment history (logs + configs only, old checkpoints removed)
 │   ├── v1_prd/             #   first run with the exact PRD hyperparameters (collapsed)
 │   ├── v2/                 #   tuned hyperparameters without reward scaling (collapsed)
@@ -60,7 +65,7 @@ dino/
 │       ├── uncapped_dqn_best_vs_final.log        # uncapped test, fresh 10 seeds
 │       ├── uncapped_alive_seeds.log              # the 2 seeds alive at 50k steps, rerun to death
 │       ├── uncapped_parsed.json                  # parsed per-seed scores
-│       └── benchmark_5rows.log                   # log of the capped 5-row benchmark
+│       └── benchmark_5rows.log                   # log of an older capped 5-row benchmark
 └── streamlit_server.log    # runtime log of the Streamlit server (created when app.py runs)
 ```
 
@@ -100,8 +105,8 @@ where the evidence demanded it (section 6 lists every deviation and its reason).
   * speed fixed at `MAX_SPEED = 15` from step 0 (no slow warm-up).
 * Verified solvability before training: a scripted `obs2`-aware heuristic reaches the
   3000-step cap (score 4500) on 30/30 seeds, while `RuleBasedAgent` (8-frame lead, only
-  looks at obstacle 1) dies on 30/30. In the final 100-episode benchmark Rule-Based dies
-  100/100 times to pterodactyl combos (mean 168.8).
+  looks at obstacle 1) dies on 30/30. In the uncapped benchmark Rule-Based dies on all
+  22/22 seeds to pterodactyl combos (mean 218.8).
 * Fixed a spawn bug found during this stress test: the combo run-up check used a stale
   (not scrolled) obstacle position, so combos could only ever appear as the FIRST obstacle
   (~50% of episodes) and Rule-Based quietly survived the rest. It now gates on the actual
@@ -110,6 +115,13 @@ where the evidence demanded it (section 6 lists every deviation and its reason).
 ### Step 4 - Agents (`agent.py`)
 * `RuleBasedAgent` (baseline): fixed rules on the state vector: JUMP 8 frames before a
   cactus / low bird, DUCK 20 frames before a mid bird, RUN under high birds; ignores obs2.
+* `QTableAgent` + `encode_qtable_state` (baseline): tabular Q-learning with no neural
+  network. The 11-feature state is discretized into an integer key: dino vertical state
+  (ground, or 4 height bands x up/down = 9 codes), obstacle 1 (kind x 7 distance buckets x
+  2 width buckets = 70), obstacle 2 (kind x 5 distance buckets = 25) -> at most 15,750
+  keys. Q(s, a) is a dictionary of 3-vectors; online 1-step Q-learning update with
+  epsilon-greedy exploration (alpha 0.1, gamma 0.99, epsilon 1.0 -> 0.05 over 180k steps,
+  reward scale 0.01, 350k env steps).
 * `DQNAgent`: MLP 11-128-128-3 (ReLU), Adam, Smooth L1 loss, epsilon-greedy, replay buffer
   and a target network. `double=False` is standard DQN (max over next-state actions from
   the target net); `double=True` is Double DQN (action chosen by the policy net, value
@@ -117,12 +129,12 @@ where the evidence demanded it (section 6 lists every deviation and its reason).
 * Checkpoint save/load with metadata (`episode`, `val_mean_score`, `algo`).
 
 ### Step 5 - Train, debug instability, and pick the final recipe (v1 -> v5)
-Training loop (`train.py`): deterministic episode seeds (`seed*100000 + ep`, shared by DQN
-and Double DQN), greedy validation on 5 fixed seeds every 25 episodes (max 2000 steps) to
-select the `Best` checkpoint (ties keep the latest), periodic snapshots (Ep 50/300/500/1000),
-Final checkpoint, per-episode CSV log and `training_config.json`.
+DQN training loop (`train.py`): deterministic episode seeds (`seed*100000 + ep`), greedy
+validation on 5 fixed seeds every 25 episodes (max 2000 steps) to select the `Best`
+checkpoint (ties keep the latest), periodic snapshots (Ep 50/300/500/1000), Final
+checkpoint, per-episode CSV log and `training_config.json`.
 
-Five iterations were needed (history in `runs/`, details in section 8):
+Five iterations were needed for DQN (history in `runs/`, details in section 8):
 
 | Run | Change | Result |
 | --- | --- | --- |
@@ -130,47 +142,46 @@ Five iterations were needed (history in `runs/`, details in section 8):
 | v2 | gamma 0.99, lr 3e-4, buffer 200k, Polyak tau=0.005, linear epsilon -> 0.05, no reward scaling | DQN peaked then collapsed, Double DQN diverged (loss 35 -> 190) |
 | v3 | **reward scale 0.01** (learning signal only), 250k steps | reached the old Normal cap (DQN 3689) |
 | v4 | v3 recipe in the old Hard env, 350k steps | RL beat Rule-Based in Hard mode, but Rule-Based survived 38% of episodes because of the combo-spawn bug |
-| **v5 (final)** | Hard-only env, fixed speed 15 from step 0, combo bug fixed, 350k steps | Rule-Based loses 100/100; DQN Best 3928.6 / DQN Final 4228.7 capped; uncapped DQN Final mean 36,245 vs Best 13,321 |
+| **v5 (final)** | Hard-only env, fixed speed 15 from step 0, combo bug fixed, 350k steps | Rule-Based loses 100/100; DQN Final 4228.7 capped, uncapped mean 36,245 |
 
-Final settings: lr 3e-4, gamma 0.99, batch 64, buffer 200k, tau 0.005, update every 2 env
-steps, epsilon linear 1.0 -> 0.05 over 180k env steps, reward scale 0.01, 350k env steps.
-Training time on CPU: DQN 1092 s (2842 episodes), Double DQN 1129 s (2996 episodes),
-running the two processes in parallel.
+Final DQN settings: lr 3e-4, gamma 0.99, batch 64, buffer 200k, tau 0.005, update every 2
+env steps, epsilon linear 1.0 -> 0.05 over 180k env steps, reward scale 0.01, 350k env
+steps. DQN training on CPU: 1092 s (2842 episodes). Double DQN (same loop) 1129 s (2996
+episodes). Q-Table (`python train_qtable.py`, same env/seeds/budget): 350,200 env steps,
+4884 episodes, 27.5 s, 1,577 distinct states visited, training score (last 25 ep) 436.3.
 
 ### Step 6 - Evaluate (benchmark methodology)
-1. **Capped reference benchmark** (`logs/benchmark.csv`): 100 episodes/agent, max 3000
-   steps, epsilon 0, identical seeds 12345+i. Rule-Based 168.8, DQN Best 3928.6, DQN Final
-   4228.7. The cap (4500) hides differences between good policies, so it is kept only as a
-   reference.
-2. **Uncapped benchmark** (`logs/benchmark_uncapped.csv`, shown in the app): episodes run
-   until crash (no step cap) on 22 seeds (12345-12356 and 23456-23465, fresh holdout), for
-   the focused comparison **DQN Best vs DQN Final**:
+Uncapped benchmark (`logs/benchmark_uncapped.csv`, shown in the app): every agent plays
+until crash (no step cap, epsilon = 0) on 22 identical seeds (12345-12356 and
+23456-23465), Hard-only env at max speed 15:
 
-   | Checkpoint | Mean | Min | Max |
-   | --- | ---: | ---: | ---: |
-   | Rule-Based | 218.8 | 54 | 1228 |
-   | DQN Best (ep 1500) | 13,320.6 | 717 | 41,887 |
-   | DQN Final (ep 2842) | **36,245.1** | 981 | **85,429** |
+| Agent | Mean | Min | Max |
+| --- | ---: | ---: | ---: |
+| Rule-Based | 218.8 | 54 | 1,228 |
+| Q-Table | 2,242.5 | 204 | 6,723 |
+| DQN (final, ep 2842) | **36,245.1** | 981 | **85,429** |
 
-   Full stats (median, std, avg steps, death types) are in the CSV. Paired over the same
-   22 seeds: Best - Final = -22,925 (SE 6,743, t = -3.40, W/L 7/15). DQN Best dies to the
-   combo 22/22 times; DQN Final passes every combo (0 bird deaths) and only slips on cactus
-   timing. Two episodes alive at the 50k-step safety net were re-run with no cap and died
-   at 80,955 and 85,429.
-3. **DQN vs Double DQN** was tested too (12 uncapped seeds): Best checkpoints are a tie
-   (DQN 12,932 vs Double 9,256 mean, paired t=+0.75, W/L 6/6) and Double Final was weak,
-   so the project focus moved to DQN Best vs DQN Final.
+Full stats (median, std, avg steps, death types) are in the CSV. Q-Table is clearly not
+enough: it beats Rule-Based ~10x, but DQN beats Q-Table ~16x in mean and ~13x in max.
+Where Q-Table breaks (the same 22 seeds): 11/22 deaths are pterodactyls (combo) and 11/22
+are cacti; median 1,665, best run 6,723 (121 obstacles), average 40.5 obstacles passed.
+It never learns a reliable ~16-frame early jump: the 8-16 and 16-24 frame buckets merge
+the safe/unsafe leads into the same cell, and only 1,577 of the 15,750 possible cells
+were ever visited, so most combo states simply have no learned value. DQN, with function
+approximation, generalizes across the continuous features: 0 pterodactyl deaths in 22
+runs, all 22 deaths are rare cactus timing slips, max 85,429.
 
 ### Step 7 - Build the Streamlit app (`app.py`)
 * **Live Demo tab**: full-width game frame with **no step cap** (`max_steps=None`, plays
   until it actually crashes); `Start` / `Pause` / `Reset`; **live auto-play ON by default**
   (starts immediately on page load, and after every crash waits 0.8 s then starts a new
-  random track automatically); agent selector (Rule-Based / DQN / Double DQN) and
-  checkpoint selector (`Best` / `Final` only); telemetry panel with score, action, speed,
-  obstacles passed, survival steps, episode, track seed, plus live Q-value bars for
-  Run/Jump/Duck.
+  random track automatically); agent selector (Rule-Based / DQN / Double DQN / Q-Table)
+  and checkpoint selector (DQN = Final only; Double DQN = Best/Final; Q-Table = Final);
+  telemetry panel with score, action, speed, obstacles passed, survival steps, episode,
+  track seed, plus live Q-value bars for Run/Jump/Duck (Q-Table shows its table values,
+  Rule-Based shows "No Q-values").
 * **Benchmark tab**: static table + mean-score bar chart, no input widgets and no Run
-  button: **Rule-Based, DQN Best and DQN Final**, uncapped, 22 seeds, loaded from
+  button: **Rule-Based, Q-Table, DQN**, uncapped, 22 seeds, loaded from
   `logs/benchmark_uncapped.csv`. Table columns: Checkpoint, Mean Score, Min Score, Max Score.
 * Fixed simulation speed **FPS = 60 simulation steps/second** (no slider): the loop advances
   the env on a wall-clock schedule; rendering is decoupled and capped at ~24 fps;
@@ -183,12 +194,12 @@ running the two processes in parallel.
   never reached the Benchmark code while auto-play was running, which made the tab empty.
 * Removed on request: Training Analytics tab, difficulty switch (Hard-only), seed input,
   Random agent, in-app benchmark runner, title caption, "Model & state space" expander,
-  FPS slider.
+  FPS slider, DQN Best from the comparison.
 
 ### Step 8 - Verify, clean up, publish
 * `streamlit.testing.v1.AppTest`: no exceptions on load, tabs, live episode (Rule-Based dies
-  at step ~120-220 to a combo, DQN plays to the end), Q bars, benchmark table, seed changes
-  on Reset, auto-play off-path.
+  at step ~120-220 to a combo, DQN plays to the end, Q-Table loads and acts), Q bars,
+  benchmark table (3 rows), seed changes on Reset, auto-play off-path.
 * Real browser (local Chromium via CDP): tabs, full-width image, benchmark tab populated
   while the game is running, auto-play on load, Pause interrupts the loop.
 * Cleaned unused files (old logs, failed experiment grid dirs, old run checkpoints);
@@ -204,9 +215,9 @@ running the two processes in parallel.
 cd C:\Users\User\Documents\dino
 .\.venv\Scripts\Activate.ps1        # Python 3.13 venv (torch 2.7, streamlit 1.52 already installed)
 
-# 1) Train DQN + Double DQN (defaults = final recipe, 350k env steps each)
-python train.py --algo both              # ~18 min per algorithm on CPU; logs/checkpoints written
-python train.py --algo double            # or one algorithm at a time (run two terminals to go in parallel)
+# 1) Train DQN (defaults = final recipe, 350k env steps)
+python train.py --algo dqn               # ~18 min on CPU; logs/checkpoints written
+python train_qtable.py                   # Q-Table baseline, ~30 s, same env/seeds/budget
 
 # 2) Launch the web app
 streamlit run app.py                     # http://localhost:8501
@@ -233,6 +244,10 @@ Useful CLI flags of `train.py` (defaults = final recipe):
 | `--val-every` / `--val-episodes` | `25` / `5` | greedy validation on fixed seeds `9_000_000+seed*1000+i`; saves `*_best.pth` (ties keep the latest checkpoint) |
 | `--eval-only` | - | benchmark saved checkpoints without training |
 | `--eval-episodes` / `--eval-checkpoint` | `30` / `best` | benchmark size and which checkpoint (`best`/`final`) |
+
+`train_qtable.py` flags: `--total-steps 350000`, `--alpha 0.1`, `--gamma 0.99`,
+`--eps-decay-steps 180000`, `--eps-end 0.05`, `--reward-scale 0.01`, `--seed 42`,
+`--max-steps 2000`, `--save-dir checkpoints`, `--log-dir logs`.
 
 (`--hard`/`--no-hard` and `--eval-start-speed` no longer exist: the env is always the
 Hard dense-combo env at max speed from step 0.)
@@ -269,11 +284,11 @@ Hard dense-combo env at max speed from step 0.)
   the second-obstacle features the PRD state vector already provides.
 * The **first obstacle is also combo-eligible** (it starts 330 px = 22 frames ahead).
 * **Why Rule-Based loses every time**: `RuleBasedAgent` always jumps at an 8-frame lead
-  and only looks at obstacle 1, so every combo kills it. In the final 100-episode benchmark
-  it dies to a pterodactyl on **100/100 episodes** (mean score 168.8, 0 truncated). A
-  reference scripted heuristic that also reads `obs2` (close high bird behind a cactus ->
-  16-frame lead) reaches the 4500-step cap on **30/30 seeds**, proving the combos are
-  solvable - the RL agent learns the same early-jump rule from reward only.
+  and only looks at obstacle 1, so every combo kills it. In the uncapped benchmark it dies
+  to a pterodactyl on **22/22 episodes** (mean score 218.8). A reference scripted heuristic
+  that also reads `obs2` (close high bird behind a cactus -> 16-frame lead) reaches the
+  4500-step cap on **30/30 seeds**, proving the combos are solvable - the RL agent learns
+  the same early-jump rule from reward only.
 
 ---
 
@@ -282,6 +297,7 @@ Hard dense-combo env at max speed from step 0.)
 | Agent | Type | Notes |
 | --- | --- | --- |
 | `RuleBasedAgent` | baseline | static heuristic on the state vector: JUMP 8 frames before a cactus / low bird, DUCK 20 frames before a mid bird, RUN under high birds; ignores obstacle 2 |
+| `QTableAgent` | baseline (tabular RL) | discretized state (max 15,750 keys), dictionary Q-table, online 1-step Q-learning, alpha 0.1, gamma 0.99, epsilon 1.0 -> 0.05 |
 | `DQNAgent(double=False)` | learning | MLP `11 -> 128 -> 128 -> 3`, ReLU, Adam, Smooth L1 loss, replay buffer, target net (Polyak or hard sync), epsilon-greedy |
 | `DQNAgent(double=True)` | learning (extra) | **Double DQN**: next action chosen by the policy net, evaluated by the target net; trained in the same run, kept for reference |
 
@@ -289,11 +305,11 @@ Hard dense-combo env at max speed from step 0.)
 
 ## 6. Training recipe - final defaults vs original PRD
 
-The PRD's exact hyperparameters were implemented first (`runs/v1_prd`). With them both
-agents were unstable: they reached ~300-400 training score and then **collapsed back to
-~30-50** when epsilon approached 0.01 (the 50k replay buffer filled with short failure
-episodes -> "death-trap" fixed point; see `runs/`). The numbers were therefore tuned (PRD
-is not rigid):
+The PRD's exact hyperparameters were implemented first (`runs/v1_prd`). With them DQN
+(and Double DQN) were unstable: they reached ~300-400 training score and then **collapsed
+back to ~30-50** when epsilon approached 0.01 (the 50k replay buffer filled with short
+failure episodes -> "death-trap" fixed point; see `runs/`). The numbers were therefore
+tuned (PRD is not rigid):
 
 | Knob | PRD | Final | Why |
 | --- | --- | --- | --- |
@@ -306,7 +322,7 @@ is not rigid):
 | epsilon schedule | x0.995 per episode -> 0.01 | **linear 1.0 -> 0.05 over 180k env steps**, floor **0.05** | old schedule hit 0.01 after ~150k steps (per episode!) -> exploration vanished before learning finished; floor 0.05 prevents the death-trap |
 | training length | 1000-1500 episodes (~160k steps) | **350k env steps** (`--total-steps`) | enough data |
 | environment | Normal (PRD) | **Hard-only**: dense combos, max speed 15 from step 0 | Rule-Based must lose; the combo needs obs2 features; no slow warm-up |
-| checkpoints | Ep 50/300/Final | Ep 50/300/500/1000 + **`Best`** (greedy validation every 25 episodes, 5 fixed seeds) + Final | model selection - late training still oscillates |
+| checkpoints | Ep 50/300/Final | Ep 50/300/500/1000 + `Best` + Final (the comparison uses Final, ep 2842) | model selection - late training still oscillates |
 | unchanged | batch 64, network 11-128-128-3, Smooth L1, state/action spaces, obs physics, env reward table | same | - |
 
 ---
@@ -315,11 +331,11 @@ is not rigid):
 
 | PRD item | Where |
 | --- | --- |
-| FR-01 Agent & checkpoint selector | sidebar: agent dropdown (Rule-Based / DQN / Double DQN) + checkpoint dropdown (`Best`, `Final` only) - `Best` is the default. Changing the agent/checkpoint restarts a fresh episode (auto-play keeps going). |
+| FR-01 Agent & checkpoint selector | sidebar: agent dropdown (Rule-Based / DQN / Double DQN / Q-Table) + checkpoint dropdown (DQN: `Final` only; Double DQN: `Best`, `Final`; Q-Table: `Final`). Changing the agent/checkpoint restarts a fresh episode (auto-play keeps going). |
 | FR-02 Live gameplay viewer | **Live Demo** tab: full-width 800x190 rendered frames (scaled as large as the page allows) + `Start` / `Pause` / `Reset` (works mid-episode). **No step cap**: the env runs with `max_steps=None`, so the dino plays until it actually crashes (truncation never happens in the live demo). **Live auto-play is ON by default** (sidebar checkbox "Live auto-play (continuous)"): the game starts playing immediately when the page loads and automatically continues with a new random track after every crash (0.8 s pause on the crash frame). Pause stops it, Start continues, Reset forces a new episode. Every new episode gets a new random track seed automatically (no seed input); the seed is shown as "Track seed" in the telemetry. |
-| FR-03 Live telemetry & Q-value inspector | panel below the game: score, action, speed, obstacles passed, survival steps, episode, track seed + live Q-value bars for Run / Jump / Duck (argmax highlighted) |
-| FR-04 Benchmark tab | **Benchmark** tab: static table with no input widgets: **DQN Best vs DQN Final only**, played until crash (no step cap, max score is the real death score), 22 identical seeds. Columns: Checkpoint, Mean Score, Min Score, Max Score + mean-score bar chart. Loaded from `logs/benchmark_uncapped.csv`. (The earlier 100-episode capped table remains in `logs/benchmark.csv` for reference.) |
-| FR-05 Training analytics tab | removed from the UI on request; training logs/CSVs are still written by `train.py` (`logs/dqn_log.csv`, `logs/doubledqn_log.csv`) and can be plotted from a notebook/CLI |
+| FR-03 Live telemetry & Q-value inspector | panel below the game: score, action, speed, obstacles passed, survival steps, episode, track seed + live Q-value bars for Run / Jump / Duck (argmax highlighted; Q-Table shows its table values, Rule-Based shows "No Q-values") |
+| FR-04 Benchmark tab | **Benchmark** tab: static table with no input widgets: **Rule-Based, Q-Table, DQN only**, played until crash (no step cap, max score is the real death score), 22 identical seeds. Columns: Checkpoint, Mean Score, Min Score, Max Score + mean-score bar chart. Loaded from `logs/benchmark_uncapped.csv`. (The earlier 100-episode capped table remains in `logs/benchmark.csv` for reference.) |
+| FR-05 Training analytics tab | removed from the UI on request; training logs/CSVs are still written by `train.py` (`logs/dqn_log.csv`, `logs/doubledqn_log.csv`, `logs/qtable_log.csv`) and can be plotted from a notebook/CLI |
 | FR-06 Simulation speed | fixed **FPS = 60 simulation steps/second** (no slider any more). The loop advances the env on a wall-clock schedule; rendering is decoupled and capped at ~24 fps (pushing one frame to the browser costs far more than one env step, so frames are skipped, not slowed down). Status line shows `simulation N steps/s · rendered M frames/s`. Performance notes: frames are inline PNG data URIs drawn with `st.html` (no `st.image` media files piling up), the game view is full width, and telemetry/status refresh at ~4 Hz. |
 
 Reproducibility notes:
@@ -336,45 +352,34 @@ Reproducibility notes:
 
 ## 8. Results (final run v5 - Hard-only env, max speed from step 0, 350k env steps, seed 42)
 
-Final training: DQN 2842 episodes / 351,085 env steps in 1092 s; Double DQN 2996 episodes
-/ 350,236 env steps in 1129 s on CPU (~320 env steps/s each, 2 processes in parallel).
-`Best` checkpoints: **DQN ep 1500** (validation 3000.0 = the 2000-step val cap) and
-**Double DQN ep 275** (validation 3000.0 = cap; validation saturates, strong checkpoints
-tie at the cap).
-
-### DQN Best vs DQN Final - why they differ
-
-* `Best` = the checkpoint that scored highest on the greedy validation check (every 25
-  episodes, 5 fixed seeds, max 2000 steps). For DQN the first time validation hit its
-  cap (3000) was episode 1500, after only **47,417 env steps** (13% of training); the
-  strict `>` rule kept it locked even though validation then dropped back (1766 at ep 1525)
-  and hit the cap again 30 more times later.
-* `Final` = the weights at the last episode (ep 2842, 351,085 env steps), not selected at
-  all - it simply has 7x more experience. That is why it is stronger.
-* Since this run the selection rule is `>=`, so on future runs a validation tie keeps the
-  latest (more trained) checkpoint instead of the first one to saturate the cap.
-
-### Uncapped benchmark: DQN Best vs DQN Final (no step cap, 22 seeds) - shown in the app
+### Uncapped benchmark: Rule-Based vs Q-Table vs DQN (no step cap, 22 seeds) - shown in the app
 
 Played until crash (no 3000-step / 4500 cap), epsilon = 0, identical seeds (12345-12356
 and 23456-23465), Hard-only env at max speed 15. Loaded from `logs/benchmark_uncapped.csv`;
-raw logs in `runs/v5/uncapped_eval.log` (first 12 seeds),
+raw DQN logs in `runs/v5/uncapped_eval.log` (first 12 seeds),
 `runs/v5/uncapped_dqn_best_vs_final.log` (fresh 10) and `runs/v5/uncapped_alive_seeds.log`
-(the two episodes still alive after 50k steps were re-run with no cap and died at score
-80,955 and 85,429, both cactus timing slips).
+(the two DQN episodes still alive after 50k steps were re-run with no cap and died at
+80,955 and 85,429, both cactus timing slips). Q-Table and Rule-Based were evaluated on the
+exact same 22 seeds with `max_steps=None`.
 
 | Checkpoint | Seeds | Mean | Median | Min | Max | Std | Avg Steps | Cactus deaths | Bird deaths |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Rule-Based | 22 | 218.8 | 54 | 54 | 1228 | 274.3 | 146.0 | 0 | 22 |
-| DQN Best (ep 1500) | 22 | 13,320.6 | 10,310 | 717 | 41,887 | 12,066.2 | 8,880.6 | 0 | 22 |
-| DQN Final (ep 2842) | 22 | **36,245.1** | **31,939.5** | 981 | **85,429** | 25,495.2 | **24,163.5** | 22 | 0 |
+| Rule-Based | 22 | 218.8 | 54 | 54 | 1,228 | 274.3 | 146.0 | 0 | 22 |
+| Q-Table | 22 | 2,242.5 | 1,665 | 204 | 6,723 | 1,880.0 | 1,495.2 | 11 | 11 |
+| DQN (final, ep 2842) | 22 | **36,245.1** | **31,939.5** | 981 | **85,429** | 25,495.2 | **24,163.5** | 22 | 0 |
 
-Paired over the same 22 seeds: Best - Final = -22,925 (SE 6,743, **t = -3.40**, W/L 7/15)
--> **DQN Final is significantly stronger than DQN Best**. The failure modes flipped
-completely: DQN Best still dies to the cactus+high-bird combo 22/22 times; DQN Final
-passes every combo (0 bird deaths) and only ever misses a cactus timing window. Per-batch
-means: first 12 seeds Best 12,932 / Final 42,624; fresh 10 seeds Best 13,787 / Final
-28,590.
+* **Rule-Based**: dies on 22/22 seeds to the pterodactyl combo (mean 218.8).
+* **Q-Table**: beats Rule-Based ~10x, but is nowhere near DQN. It fails on half the seeds
+  at the combo (11 bird deaths) and on the other half at cactus timing (11 cactus deaths);
+  best run 6,723 (121 obstacles), average 40.5 obstacles passed. Its training score (last
+  25 episodes) was only 436.3 and it visited 1,577 of the 15,750 possible discretized
+  states. Reason: the state buckets are too coarse for the 8-frame vs 16-frame decision
+  (the 8-16 and 16-24 buckets merge safe and unsafe leads) and most cells are never
+  visited, so they have no learned value. This is the "hancur" part: Q-Table only learns
+  the simple single-obstacle reflexes, not the combo early-jump.
+* **DQN**: 0 pterodactyl deaths in 22 runs (it learned the early-jump combo), all 22 deaths
+  are rare cactus timing slips; mean 36,245, max 85,429. Compared to Q-Table: ~16x mean,
+  ~13x max; compared to Rule-Based: ~166x mean.
 
 ### Capped reference benchmark (3000-step cap, `logs/benchmark.csv`)
 
@@ -383,21 +388,19 @@ epsilon = 0, speed 15 from step 0, max 3000 steps, identical seeds 12345+i, 100 
 | Agent | Mean | Max | Min | Std | Avg Steps | Avg Obst | Cactus hit | Bird hit | Trunc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Rule-Based | 168.8 | 1228 | 54 | 188.6 | 112.6 | 2.8 | 0 | **100** | 0 |
-| DQN (Best, ep 1500) | 3928.6 | 4500 | 277 | 1162.0 | 2619.1 | 71.8 | 0 | 27 | 73 |
-| DQN (Final, ep 2842) | **4228.7** | 4500 | 106 | 931.2 | 2819.1 | 77.3 | 10 | 0 | 90 |
+| DQN (final, ep 2842) | **4228.7** | 4500 | 106 | 931.2 | 2819.1 | 77.3 | 10 | 0 | 90 |
 
 `Avg Obst` = average obstacles passed per episode. Score = `int(distance / 10)`; 4500 is
 the cap at 3000 steps (`truncated`, not a crash). Rule-Based never survives (100/100
-pterodactyl collisions). DQN Final is the strongest capped snapshot (90/100 episodes at
-the cap, 0 pterodactyl deaths).
+pterodactyl collisions). DQN is at the cap on 90/100 episodes, 0 pterodactyl deaths.
 
 ### PRD success criteria - final assessment
 
 1. **DQN > 10x Random mean score - MET** (Random baseline, since removed from the
-   deliverable: mean 47.6; DQN Best 3928.6 = 82.5x, DQN Final 4228.7 = 88.8x).
+   deliverable: mean 47.6; DQN 4228.7 capped = 88.8x, 36,245 uncapped).
 2. **DQN higher or more stable than Rule-Based, especially at high speed - MET**
-   (uncapped DQN Final 36,245 vs Rule-Based 168.8 mean; 100% of Rule-Based episodes die
-   to the combo; speed is fixed at the max 15 from step 0).
+   (uncapped DQN 36,245 vs Rule-Based 218.8 mean; 100% of Rule-Based episodes die to the
+   combo; speed is fixed at the max 15 from step 0).
 3. **Streamlit app stable end-to-end - MET** (verified with `AppTest` and a real browser:
    live loop, auto-play, pause/resume/reset, agent/checkpoint switching, Q-value bars,
    benchmark tab).
@@ -411,11 +414,13 @@ the cap, 0 pterodactyl deaths).
 | `v2` | gamma 0.99, lr 3e-4, buffer 200k, tau 0.005, epsilon linear->0.05 over 250k steps, no reward scaling | DQN peaked 1087 then collapsed; Double diverged (loss 35->190) |
 | `v3` | + **reward scale 0.01**, 250k steps, Normal env | DQN Best 3689 (val cap), Double 3446.8 Normal benchmark |
 | `v4` | v3 recipe in the old Hard env, 350k steps | Double DQN 3265.2 > DQN 2207.8 > Rule-Based 1428.1 (Normal: Rule-Based capped 3689) |
-| `v5` (final) | Hard-**only** env: fixed speed 15 from step 0 + combo run-up bug fixed (combos throughout, not only first obstacle), 350k steps | Rule-Based now 168.8 with 100/100 combo deaths; DQN Best 3928.6, DQN Final 4228.7 capped; uncapped DQN Final mean 36,245 vs Best 13,321 |
+| `v5` (final) | Hard-**only** env: fixed speed 15 from step 0 + combo run-up bug fixed (combos throughout, not only first obstacle), 350k steps | Rule-Based 100/100 combo deaths; DQN (final ep 2842) uncapped mean 36,245 vs Rule-Based 218.8 and Q-Table 2,242.5 |
 
 Key lessons: the reward-function scale relative to the Smooth L1 loss was the difference
 between "learns then collapses" and "reaches the cap"; a slower epsilon schedule and a
-larger replay buffer kept it stable; `Best` model selection (ties -> latest) guards against
-the remaining oscillation; and the run-up gate for combos must use the real rolled gap,
-not a stale obstacle position (otherwise combos only spawn as the first obstacle and
-Rule-Based quietly survives half the episodes).
+larger replay buffer kept it stable; and the run-up gate for combos must use the real
+rolled gap, not a stale obstacle position (otherwise combos only spawn as the first
+obstacle and Rule-Based quietly survives half the episodes). Q-Table shows the cost of
+discretizing the state: coarse buckets cannot separate the 8-frame vs 16-frame jump leads
+and the table stays sparse (1,577 of 15,750 cells), while the DQN's function approximation
+generalizes across the continuous features and masters the combo.

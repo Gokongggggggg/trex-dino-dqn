@@ -209,59 +209,9 @@
   "agents_removed": {
     "Random": "removed per project focus (benchmark.csv no longer includes it)"
   },
-  "uncapped_focus_dqn_best_vs_final": {
-    "note": "run until crash (50k-step safety net = score 75,000), same hard-only env; focus = DQN Best vs DQN Final",
-    "log": "runs/v5/uncapped_dqn_best_vs_final.log (fresh 10 seeds 23456-23465) and runs/v5/uncapped_eval.log (first 12 seeds 12345-12356)",
-    "first_12_seeds": {
-      "DQN Best (ep1500)": {
-        "mean": 12932,
-        "median": 7193,
-        "min": 717,
-        "max": 41887
-      },
-      "DQN Final (ep2842)": {
-        "mean": 42128,
-        "median": 40216,
-        "min": 6672,
-        "max": 75000,
-        "alive_at_50k": 1
-      }
-    },
-    "fresh_10_seeds": {
-      "DQN Best (ep1500)": {
-        "mean": 13787,
-        "median": 12469,
-        "min": 1198,
-        "max": 38670
-      },
-      "DQN Final (ep2842)": {
-        "mean": 27547,
-        "median": 20988,
-        "min": 981,
-        "max": 75000,
-        "alive_at_50k": 1
-      }
-    },
-    "paired_fresh_10": {
-      "diff_best_minus_final": -13760,
-      "se": 9490,
-      "t": -1.45,
-      "win_loss": "4/6"
-    },
-    "paired_all_22": {
-      "dqn_best_mean": 13321,
-      "dqn_final_mean": 35500,
-      "diff_best_minus_final": -22180,
-      "se": 6483,
-      "t": -3.42,
-      "win_loss": "7/15",
-      "conclusion": "DQN Final significantly stronger"
-    },
-    "random_removed": true
-  },
-  "benchmark_uncapped_dqn_best_vs_final": {
+  "benchmark_uncapped": {
     "file": "logs/benchmark_uncapped.csv",
-    "note": "Hard-only env, max speed 15 from step 0, epsilon=0, played until crash (no step cap), 22 seeds (12345-12356, 23456-23465); what the app Benchmark tab shows | Rule-Based added on the same 22 seeds (uncapped): mean 218.8, 22/22 bird deaths",
+    "note": "Hard-only env, max speed 15 from step 0, epsilon=0, played until crash (no step cap), same 22 seeds (12345-12356, 23456-23465); what the app Benchmark tab shows. DQN = final checkpoint ep 2842; DQN Best and Double DQN were dropped from the comparison.",
     "agents": {
       "Rule-Based": {
         "episodes": 22,
@@ -274,18 +224,18 @@
         "cactus_deaths": 0,
         "bird_deaths": 22
       },
-      "DQN Best": {
+      "Q-Table": {
         "episodes": 22,
-        "mean_score": 13320.6,
-        "median_score": 10310.0,
-        "min_score": 717,
-        "max_score": 41887,
-        "std_score": 12066.2,
-        "mean_survival_steps": 8880.6,
-        "cactus_deaths": 0,
-        "bird_deaths": 22
+        "mean_score": 2242.5,
+        "median_score": 1665.0,
+        "min_score": 204,
+        "max_score": 6723,
+        "std_score": 1880.0,
+        "mean_survival_steps": 1495.2,
+        "cactus_deaths": 11,
+        "bird_deaths": 11
       },
-      "DQN Final": {
+      "DQN": {
         "episodes": 22,
         "mean_score": 36245.1,
         "median_score": 31939.5,
@@ -296,25 +246,34 @@
         "cactus_deaths": 22,
         "bird_deaths": 0
       }
-    },
-    "paired_22_seeds": {
-      "diff_best_minus_final": -22925,
-      "se": 6743,
-      "t": -3.4,
-      "win_loss": "7/15",
-      "conclusion": "DQN Final significantly stronger"
-    },
-    "alive_at_50k_rerun_no_cap": {
-      "seed_12353": {
-        "score": 80955,
-        "steps": 53970,
-        "death": "cactus"
-      },
-      "seed_23457": {
-        "score": 85429,
-        "steps": 56953,
-        "death": "cactus"
-      }
     }
+  },
+  "qtable": {
+    "checkpoint": "checkpoints/qtable_final.json",
+    "train_script": "train_qtable.py",
+    "log": "logs/qtable_log.csv",
+    "alpha": 0.1,
+    "gamma": 0.99,
+    "eps_decay_steps": 180000,
+    "eps_end": 0.05,
+    "reward_scale": 0.01,
+    "total_env_steps": 350200,
+    "episodes": 4884,
+    "states_visited": 1577,
+    "possible_states": 15750,
+    "train_score_last25": 436.3,
+    "train_best_episode_score": 2400,
+    "uncapped_22_seeds": {
+      "episodes": 22,
+      "mean_score": 2242.5,
+      "median_score": 1665.0,
+      "min_score": 204,
+      "max_score": 6723,
+      "std_score": 1880.0,
+      "mean_survival_steps": 1495.2,
+      "cactus_deaths": 11,
+      "bird_deaths": 11
+    },
+    "verdict": "learns simple reflexes (beats Rule-Based ~10x) but collapses on combos: 11 cactus + 11 bird deaths, max 6723, only 1577/15750 cells visited; coarse buckets merge 8-frame and 16-frame jump leads"
   }
 }
