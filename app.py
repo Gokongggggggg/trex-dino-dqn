@@ -31,15 +31,22 @@ import streamlit as st
 
 import env as dino_env
 from env import DinoEnv
-from agent import QTableAgent, RuleBasedAgent, load_agent
+from agent import RuleBasedAgent, load_agent
+
+try:  # QTableAgent lives in agent.py; tolerate an older checkout that does not have it yet
+    from agent import QTableAgent
+except ImportError:  # pragma: no cover
+    QTableAgent = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CKPT_DIR = os.path.join(BASE_DIR, "checkpoints")
 LOG_DIR = os.path.join(BASE_DIR, "logs")
 
-AGENT_LABELS = ["Rule-Based", "DQN", "Double DQN", "Q-Table"]
+AGENT_LABELS = ["Rule-Based", "DQN", "Double DQN"] + (["Q-Table"] if QTableAgent is not None else [])
 FPS = 60                      # fixed simulation speed in env steps per second
-AGENT_CKPT_PREFIX = {"DQN": "dqn", "Double DQN": "doubledqn", "Q-Table": "qtable"}
+AGENT_CKPT_PREFIX = {"DQN": "dqn", "Double DQN": "doubledqn"}
+if QTableAgent is not None:
+    AGENT_CKPT_PREFIX["Q-Table"] = "qtable"
 ACTION_NAMES = {0: "RUN", 1: "JUMP", 2: "DUCK"}
 
 st.set_page_config(page_title="T-Rex Dino RL - Rule-Based vs Q-Table vs DQN", page_icon="🦖", layout="wide")
@@ -68,6 +75,8 @@ def list_checkpoints(prefix):
 def load_agent_cached(path, _mtime):
     """Load a DQN checkpoint (.pth) or a Q-table (.json) once per file version."""
     if path.endswith(".json"):
+        if QTableAgent is None:
+            raise RuntimeError("agent.py on this checkout has no QTableAgent; redeploy/reboot the app")
         agent, _payload = QTableAgent.load(path)
         return agent
     agent, _ckpt = load_agent(path, device="cpu")
