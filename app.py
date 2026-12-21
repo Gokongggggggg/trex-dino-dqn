@@ -42,11 +42,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CKPT_DIR = os.path.join(BASE_DIR, "checkpoints")
 LOG_DIR = os.path.join(BASE_DIR, "logs")
 
-AGENT_LABELS = ["Rule-Based", "DQN", "Double DQN"] + (["Q-Table"] if QTableAgent is not None else [])
+AGENT_LABELS = ["Rule-Based", "DQN"] + (["Q-Table"] if QTableAgent is not None else [])
 FPS = 60                      # fixed simulation speed in env steps per second
-AGENT_CKPT_PREFIX = {"DQN": "dqn", "Double DQN": "doubledqn"}
-if QTableAgent is not None:
-    AGENT_CKPT_PREFIX["Q-Table"] = "qtable"
 ACTION_NAMES = {0: "RUN", 1: "JUMP", 2: "DUCK"}
 
 st.set_page_config(page_title="T-Rex Dino RL - Rule-Based vs Q-Table vs DQN", page_icon="🦖", layout="wide")
@@ -55,20 +52,13 @@ st.set_page_config(page_title="T-Rex Dino RL - Rule-Based vs Q-Table vs DQN", pa
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-def list_checkpoints(prefix):
-    """Return [(label, path), ...] for the sidebar checkpoint dropdown.
-    DQN uses only its final checkpoint (the validation-picked Best was dropped from the
-    project), Double DQN keeps Best and Final, Q-Table is a single JSON file."""
-    if prefix == "qtable":
-        path = os.path.join(CKPT_DIR, "qtable_final.json")
-        return [("Final", path)] if os.path.exists(path) else []
-    tags = (("final", "Final"),) if prefix == "dqn" else (("best", "Best"), ("final", "Final"))
-    items = []
-    for tag, label in tags:
-        path = os.path.join(CKPT_DIR, f"{prefix}_{tag}.pth")
-        if os.path.exists(path):
-            items.append((label, path))
-    return items
+def checkpoint_for(agent_name):
+    """Checkpoint file for each learning agent (Rule-Based has none)."""
+    if agent_name == "DQN":
+        return os.path.join(CKPT_DIR, "dqn_final.pth")
+    if agent_name == "Q-Table":
+        return os.path.join(CKPT_DIR, "qtable_final.json")
+    return None
 
 
 @st.cache_resource(show_spinner=False)
@@ -253,24 +243,12 @@ with st.sidebar:
     agent_name = st.selectbox("Agent (FR-01)", AGENT_LABELS, index=min(1, len(AGENT_LABELS) - 1),
                               key="sel_agent")
 
-    ckpt_label = None
-    ckpt_path = None
-    if agent_name in AGENT_CKPT_PREFIX:
-        prefix = AGENT_CKPT_PREFIX[agent_name]
-        items = list_checkpoints(prefix)
-        if items:
-            labels = [lab for lab, _ in items]
-            key = f"ckpt::{prefix}"
-            if ss.get(key) not in labels:
-                ss[key] = "Best" if "Best" in labels else labels[-1]
-            sel = st.selectbox("Checkpoint (FR-01)", labels, key=key)
-            ckpt_label = sel
-            ckpt_path = dict(items)[sel]
-        else:
-            train_cmd = "python train_qtable.py" if agent_name == "Q-Table" else \
-                f"python train.py --algo {'double' if agent_name == 'Double DQN' else 'dqn'}"
-            st.error(f"No `{prefix}_*` checkpoint found in `checkpoints/`. "
-                     f"Train first: `{train_cmd}`")
+    ckpt_path = checkpoint_for(agent_name)
+    if agent_name != "Rule-Based":
+        if not (ckpt_path and os.path.exists(ckpt_path)):
+            cmd = "python train_qtable.py" if agent_name == "Q-Table" else "python train.py --algo dqn"
+            st.error(f"No checkpoint found for {agent_name} in `checkpoints/`. Train first: `{cmd}`")
+            ckpt_path = None
 
     st.divider()
 
@@ -394,7 +372,7 @@ with tab_bench:
         st.bar_chart(pd.Series(b["mean_score"].values, index=b["checkpoint"].values), height=240)
         st.caption("Rule-Based = fixed 8-frame heuristic (dies on every combo). "
                    "Q-Table = tabular Q-learning on a discretized state (350k steps, no neural net). "
-                   "DQN = final checkpoint (ep 2842). "
+                   "DQN = checkpoint at episode 2842 (end of training). "
                    "Max Score is the real end-of-episode score (no 3000-step / 4500 cap).")
     else:
         st.info("logs/benchmark_uncapped.csv not found. Run the uncapped evaluation first.")

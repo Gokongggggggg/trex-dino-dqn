@@ -1,20 +1,19 @@
 """
-train.py - Training loop for DQN / Double DQN on the custom T-Rex Dino env.
+train.py - Training loop for DQN on the custom T-Rex Dino env.
 
 What it does (PRD section 4.E + Deliverables):
-  * Trains Standard DQN and/or Double DQN for N episodes (headless, no rendering).
+  * Trains DQN for N episodes (headless, no rendering).
   * Every episode uses a deterministic env seed (seed * 100000 + episode), so DQN
-    and Double DQN are trained on the exact same sequence of obstacle layouts.
+    so runs are fully reproducible.
   * Saves checkpoints while learning  (e.g. ep 50, ep 300, ep 500, ep 1000, final)
     into checkpoints/  -> used by the "Checkpoint" dropdown in app.py.
-  * Logs per-episode metrics to logs/dqn_log.csv / logs/doubledqn_log.csv
+  * Logs per-episode metrics to logs/dqn_log.csv
     and hyperparameters to logs/training_config.json.
   * After training, runs a deterministic benchmark (epsilon = 0, same seeds for
     every agent) against the Rule-Based baseline -> logs/benchmark.csv.
 
 Usage:
-    python train.py --algo both --episodes 1000
-    python train.py --algo double --episodes 1500 --seed 42
+    python train.py --episodes 1000 --seed 42
 """
 from __future__ import annotations
 
@@ -385,9 +384,9 @@ def _save_config(log_dir, config):
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(
-        description="Train DQN / Double DQN on the custom T-Rex Dino environment (plan.md)."
+        description="Train DQN on the custom T-Rex Dino environment (plan.md)."
     )
-    p.add_argument("--algo", choices=["dqn", "double", "both"], default="both")
+    p.add_argument("--algo", choices=["dqn"], default="dqn")
     p.add_argument("--episodes", type=int, default=100000,
                    help="episode cap (hard-mode training usually stops earlier via --total-steps)")
     p.add_argument("--total-steps", type=int, default=350_000,
@@ -426,7 +425,7 @@ def parse_args(argv=None):
     p.add_argument("--eval-only", action="store_true",
                    help="skip training; benchmark existing saved checkpoints instead")
     p.add_argument("--eval-checkpoint", choices=["best", "final"], default="best",
-                   help="which checkpoint to benchmark for DQN / Double DQN (default: best; falls back to final)")
+                   help="which checkpoint to benchmark for DQN (default: best; falls back to final)")
     p.add_argument("--no-eval", action="store_true", help="skip the post-training benchmark")
     p.add_argument("--eval-episodes", type=int, default=30)
     p.add_argument("--eval-max-steps", type=int, default=dino_env.MAX_STEPS)
@@ -440,7 +439,7 @@ def main(argv=None):
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.set_num_threads(1)
-    algos = ["dqn", "double"] if args.algo == "both" else [args.algo]
+    algos = [args.algo]
     t_start = time.time()
     runs = {}
 
@@ -485,7 +484,7 @@ def main(argv=None):
             runs[algo] = meta
 
         config = {
-            "project": "Autonomous T-Rex Dino Runner Agent (DQN vs Double DQN)",
+            "project": "Autonomous T-Rex Dino Runner Agent (Rule-Based vs Q-Table vs DQN)",
             "course": "COMP6826001 Deep Learning - Final Project",
             "saved_at": datetime.now().isoformat(timespec="seconds"),
             "python": platform.python_version(),
@@ -510,7 +509,7 @@ def main(argv=None):
             "eval_episodes": int(args.eval_episodes),
             "eval_max_steps": int(args.eval_max_steps),
             "eval_seed": int(args.eval_seed),
-            "episode_seed_rule": "env_seed = seed * 100000 + episode (shared by DQN and Double DQN)",
+            "episode_seed_rule": "env_seed = seed * 100000 + episode",
             "runs": runs,
         }
         _save_config(args.log_dir, config)

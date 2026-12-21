@@ -1,5 +1,5 @@
 {
-  "project": "Autonomous T-Rex Dino Runner Agent (DQN vs Double DQN)",
+  "project": "Autonomous T-Rex Dino Runner Agent (Rule-Based vs Q-Table vs DQN)",
   "course": "COMP6826001 Deep Learning - Final Project",
   "saved_at": "2026-12-20T13:20:05",
   "python": "3.13.4",
@@ -77,63 +77,10 @@
       "elapsed_s": 1092.47,
       "episodes_per_s": 91.54,
       "inference_ms_per_step": 0.168
-    },
-    "double": {
-      "algo": "double_dqn",
-      "state_dim": 11,
-      "action_dim": 3,
-      "hidden_dim": 128,
-      "lr": 0.0003,
-      "gamma": 0.99,
-      "buffer_capacity": 200000,
-      "batch_size": 64,
-      "target_update_every": 500,
-      "epsilon_start": 1.0,
-      "epsilon_end": 0.05,
-      "epsilon_decay": 0.995,
-      "double": true,
-      "tau": 0.005,
-      "episodes": 2996,
-      "episodes_limit": 100000,
-      "total_steps_limit": 350000,
-      "total_env_steps": 350236,
-      "eps_schedule": "step",
-      "eps_decay_steps": 180000,
-      "eps_end": 0.05,
-      "update_every": 2,
-      "reward_scale": 0.01,
-      "seed": 42,
-      "max_steps": 2000,
-      "checkpoint_episodes": [
-        50,
-        300,
-        500,
-        1000
-      ],
-      "final_checkpoint": "runs\\v5\\double\\checkpoints\\doubledqn_final.pth",
-      "best_checkpoint": "runs\\v5\\double\\checkpoints\\doubledqn_best.pth",
-      "best_episode": 275,
-      "best_val_mean_score": 3000.0,
-      "val_every": 25,
-      "val_episodes": 5,
-      "val_base_seed": 9042000,
-      "log_csv": "runs\\v5\\double\\logs\\doubledqn_log.csv",
-      "elapsed_s": 1129.36,
-      "episodes_per_s": 88.55,
-      "inference_ms_per_step": 0.148
     }
   },
   "notes": {
-    "deviations_from_prd": [
-      "reward scale 0.01 for the learning signal only (reward_scale=0.01); reward table in env.py unchanged",
-      "lr 3e-4 (PRD 1e-3), gamma 0.99, replay buffer 200k (PRD 50k), batch 64",
-      "target net uses Polyak soft updates tau=0.005 per gradient step (hard sync every 500 if --tau 0)",
-      "one gradient step every 2 environment steps (update_every=2)",
-      "epsilon decays linearly 1.0 -> 0.05 over 180k environment steps (floor 0.05)",
-      "350k environment steps of training; greedy validation every 25 episodes (5 fixed seeds) selects Best checkpoint (ties keep the latest)",
-      "Normal mode removed: env is Hard-only (dense gaps + cactus-then-high-bird combos), speed is fixed at MAX_SPEED=15 from step 0, and score cap at 3000 steps is 4500"
-    ],
-    "why": "PRD hyperparameters collapsed late in training (runs/v1_prd, runs/v2, runs/v3, runs/v4 for the full history). Hard mode + fixed max speed make the scripted Rule-Based heuristic lose on every episode while the pattern stays solvable via the obs2 state features."
+    "history": "see README; Double DQN / DQN Best / Random were dropped from the final deliverable"
   },
   "benchmark": {
     "file": "logs/benchmark.csv",
@@ -206,12 +153,9 @@
     "2_double_dqn_beats_rule_based": "MET decisively: Double DQN 4006.5 vs Rule-Based 168.8 mean score (23.7x); Rule-Based dies to a pterodactyl on 100/100 episodes (max score 1228, 0 truncated). DQN 3928.6 also beats it (27 bird deaths/100).",
     "3_streamlit_end_to_end": "MET"
   },
-  "agents_removed": {
-    "Random": "removed per project focus (benchmark.csv no longer includes it)"
-  },
   "benchmark_uncapped": {
     "file": "logs/benchmark_uncapped.csv",
-    "note": "Hard-only env, max speed 15 from step 0, epsilon=0, played until crash (no step cap), same 22 seeds (12345-12356, 23456-23465); what the app Benchmark tab shows. DQN = final checkpoint ep 2842; DQN Best and Double DQN were dropped from the comparison.",
+    "note": "Hard-only env, max speed 15 from step 0, epsilon=0, played until crash (no step cap), same 22 seeds (12345-12356, 23456-23465); what the app Benchmark tab shows. DQN = final checkpoint ep 2842 (DQN Best, Random and other earlier candidates were removed from the deliverable).",
     "agents": {
       "Rule-Based": {
         "episodes": 22,
