@@ -381,6 +381,44 @@ exact same 22 seeds with `max_steps=None`.
   are rare cactus timing slips; mean 36,245, max 85,429. Compared to Q-Table: ~16x mean,
   ~13x max; compared to Rule-Based: ~166x mean.
 
+### Why Q-Table is not as strong as DQN (kenapa Q-Table kalah jauh)
+
+The state space is continuous (11 float features), so there are effectively infinitely many
+distinct states. Q-Table has to cut it into cells; DQN does not. Five concrete reasons:
+
+1. **Discretization destroys timing precision.** The combo needs the difference between an
+   8-frame jump lead (crash) and a ~16-frame lead (safe). Q-Table buckets are
+   <=4 / <=8 / <=12 / <=16 / <=24 / >40 frames, so lead 8-12 and 16-24 are not separated
+   cleanly (12-16 straddles the boundary), and dino height is only 4 coarse bands x
+   up/down. Safe and unsafe situations land in the same cell, their Q values mix, and the
+   argmax action is often wrong. DQN sees the distance as a continuous number and can
+   separate 8 vs 16 frames.
+2. **Sparse coverage, no generalization.** Only 1,577 of the 15,750 possible cells were
+   ever visited (10%); unvisited cells have Q = 0 (blind actions). Every cell learns in
+   isolation: a neighbor cell gets nothing for free. DQN has just 18,435 weights
+   (11*128+128 = 1,536, 128*128+128 = 16,512, 128*3+3 = 387) shared across all states, so
+   an unseen state still gets a sensible Q estimate from nearby training data. Note the
+   table would have 15,750 x 3 = 47,250 entries if fully filled (4,731 actually visited),
+   i.e. more parameters than DQN, but no sharing.
+3. **No replay buffer.** Q-Table updates once per transition and throws the transition
+   away; a rare successful combo pass is used once. DQN stores 200k transitions and
+   re-learns from the rare ones thousands of times, and its target network (Polyak
+   tau=0.005) keeps those updates stable.
+4. **Sparse reward + long horizon.** +10 per obstacle and +0.1 per step have to propagate
+   backwards cell by cell along every path, needing repeated visits along the whole chain.
+   DQN's gradients propagate value across the whole state space at once (gamma=0.99).
+5. **Curse of dimensionality.** Making buckets finer to fix the timing would explode the
+   table (every extra bucket per dimension multiplies the count: hundreds of thousands to
+   millions of cells), which can never be visited with a 350k-step budget. DQN is immune
+   because it stores weights, not a table.
+
+Verdict: Q-Table still learns the easy single-obstacle reflexes (hence ~10x Rule-Based:
+2,242.5 vs 218.8), but collapses on the part that needs obs1+obs2 combined with precise
+timing (the combo): 11/22 pterodactyl deaths, 11/22 cactus deaths, best run 6,723. The
+problem is not Q-learning itself, it is that a tabular representation is a bad fit for a
+continuous, timing-sensitive state. (Tile coding / finer features could improve it, at the
+cost of a much bigger table; DQN avoids the trade-off.)
+
 ### Capped reference benchmark (3000-step cap, `logs/benchmark.csv`)
 
 epsilon = 0, speed 15 from step 0, max 3000 steps, identical seeds 12345+i, 100 episodes.
